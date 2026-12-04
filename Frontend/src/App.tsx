@@ -1,10 +1,23 @@
 
 
+import { useState } from 'react'
+import Preloader from './components/common/Preloader'
+import Hero from './sections/Hero/Hero'
+
 function App() {
+  const [hasEntered, setHasEntered] = useState(false)
+
+  function handleEnter() {
+    setHasEntered(true)
+  }
 
   return (
     <>
-    <h1>Hello</h1>
+      {!hasEntered ? (
+        <Preloader onEnter={handleEnter} />
+      ) : (
+        <Hero />
+      )}
     </>
   )
 }

@@ -1,0 +1,47 @@
+
+@import './variables.css';
+@import './typography.css';
+
+@font-face {
+  font-family: 'ABC Diatype Compressed';
+  src: url('../assets/fonts/ABCDiatypeCompressed-Black.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Portfolio Sans';
+  src: url('../assets/fonts/portfolio-sans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  font-family: 'Portfolio Sans', sans-serif;
+  font-weight: 400;
+  color: #f2f0e7;
+  background: #42649f;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100svh;
+}
+
