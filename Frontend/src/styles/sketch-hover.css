@@ -1,0 +1,30 @@
+@keyframes sketch-rock {
+  0%,
+  100% {
+    filter: url(#sketch-1);
+    scale: 1.02;
+    rotate: -0.6deg;
+  }
+
+  33% {
+    filter: url(#sketch-2);
+    scale: 1.02;
+    rotate: 0.4deg;
+  }
+
+  66% {
+    filter: url(#sketch-3);
+    scale: 1.02;
+    rotate: -0.1deg;
+  }
+}
+
+.sketch-hover:is(:hover, :focus-visible):not(:disabled) {
+  animation: sketch-rock 0.375s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sketch-hover {
+    animation: none !important;
+  }
+}
