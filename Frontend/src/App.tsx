@@ -2,21 +2,27 @@
 
 import { useState } from 'react'
 import Preloader from './components/common/Preloader'
+import CloudTransition from './components/common/CloudTransition'
 import Hero from './sections/Hero/Hero'
 
 function App() {
   const [hasEntered, setHasEntered] = useState(false)
-
-  function handleEnter() {
-    setHasEntered(true)
-  }
+  const [isTransitioning, setIsTransitioning] = useState(false)
 
   return (
     <>
       {!hasEntered ? (
-        <Preloader onEnter={handleEnter} />
+        <Preloader onEnter={() => setIsTransitioning(true)} />
       ) : (
-        <Hero />
+        <div className="page">
+          <Hero onEnter={() => {}} />
+        </div>
+      )}
+      {isTransitioning && (
+        <CloudTransition
+          onCovered={() => setHasEntered(true)}
+          onDone={() => setIsTransitioning(false)}
+        />
       )}
     </>
   )
