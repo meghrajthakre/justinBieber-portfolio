@@ -61,10 +61,10 @@ export default function Preloader({ onEnter }: PreloaderProps) {
 
       {/* bada title + side me date */}
       <div className="absolute left-1/2 top-[24%] w-[64vw] -translate-x-1/2 max-[700px]:top-[28%] max-[700px]:w-[86vw]">
-        <p className="absolute right-full top-0 mr-[0.9vw] whitespace-nowrap font-serif text-[clamp(0.7rem,1vw,1.2rem)] font-bold italic leading-none tracking-[-0.06em] text-[#eeee5e] max-[700px]:bottom-full max-[700px]:left-0 max-[700px]:right-auto max-[700px]:top-auto max-[700px]:mb-3" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+        <p data-reveal className="absolute right-full top-0 mr-[0.9vw] whitespace-nowrap font-serif text-[clamp(0.7rem,1vw,1.2rem)] font-bold italic leading-none tracking-[-0.06em] text-[#eeee5e] max-[700px]:bottom-full max-[700px]:left-0 max-[700px]:right-auto max-[700px]:top-auto max-[700px]:mb-3" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
           {DATE}
         </p>
-        <h1 className="m-0 leading-none">
+        <h1 data-reveal className="m-0 leading-none">
           <span className="sr-only">{TITLE}</span>
           {/* SVG se title har screen par poori width fit hota hai */}
           <svg className="block h-auto w-full overflow-visible" viewBox="0 0 1330 400" aria-hidden="true">
@@ -84,12 +84,13 @@ export default function Preloader({ onEnter }: PreloaderProps) {
 
       {/* cloud title ke upar overlap karega */}
       <img
+        data-reveal
         className="pointer-events-none absolute left-[59%] top-[58%] z-[1] h-auto w-[58vw] max-w-none -translate-x-1/2 max-[700px]:left-1/2 max-[700px]:top-[48%] max-[700px]:w-[130vw]"
         src={cloud}
         alt=""
       />
 
-      <button className="sketch-hover group absolute bottom-[14.5%] left-1/2 z-10 flex -translate-x-1/2 items-center gap-[0.4rem] border-0 bg-transparent p-[0.35rem] font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.35rem,2.1vw,2.5rem)] font-[900] leading-none text-[#d34435] duration-[180ms] focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-current max-[700px]:bottom-[10%] motion-reduce:transition-none enabled:cursor-pointer" type="button" onClick={onEnter} disabled={!isReady}>
+      <button data-reveal className="sketch-hover group absolute bottom-[14.5%] left-1/2 z-10 flex -translate-x-1/2 items-center gap-[0.4rem] border-0 bg-transparent p-[0.35rem] font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.35rem,2.1vw,2.5rem)] font-[900] leading-none text-[#d34435] duration-[180ms] focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-current max-[700px]:bottom-[10%] motion-reduce:transition-none enabled:cursor-pointer" type="button" onClick={onEnter} disabled={!isReady}>
         <span className="h-1 w-[clamp(2.5rem,4vw,4rem)] flex-none origin-right bg-current transition-transform duration-200 ease-[cubic-bezier(0.215,0.61,0.355,1)] group-enabled:group-hover:scale-x-125 group-enabled:group-focus-visible:scale-x-125 motion-reduce:transition-none" aria-hidden="true" />
         <span className="min-w-[28px] text-center tabular-nums">
           {isReady ? 'LISTEN' : `${progress}%`}
