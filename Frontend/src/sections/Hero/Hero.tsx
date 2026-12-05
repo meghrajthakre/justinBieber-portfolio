@@ -1,14 +1,102 @@
-import justinBieber from '../../assets/images/hero/justin-bieber.png'
+import { useEffect, useRef, useState } from 'react'
+import SketchHoverDefs from '../../components/common/SketchHoverDefs.tsx'
 import Navbar from '../../components/layout/Navbar'
+// apni files ke naam/path yahan set karo
+import cloud from '../../assets/images/hero/cloudsss.png'
 
-export default function Hero() {
+const TITLE = 'PURPOSE'
+const DATE = 'October 30th, 2026'
+
+type PreloaderProps = {
+  onEnter: () => void
+}
+
+export default function Preloader({ onEnter }: PreloaderProps) {
+  const [progress, setProgress] = useState(1)
+  const isLoaded = useRef(false)
+  const isReady = progress === 100
+
+  useEffect(() => {
+    let cancelled = false
+    let onWindowLoad: (() => void) | undefined
+
+    // window load: page ke saare resources
+    const pageLoaded = new Promise<void>((resolve) => {
+      if (document.readyState === 'complete') return resolve()
+      onWindowLoad = () => resolve()
+      window.addEventListener('load', onWindowLoad, { once: true })
+    })
+
+    // cloud image
+    const imageLoaded = new Promise<void>((resolve) => {
+      const image = new Image()
+      image.onload = () => resolve()
+      image.onerror = () => resolve() // image fail ho to bhi atke nahi
+      image.src = cloud
+    })
+
+    Promise.all([pageLoaded, imageLoaded, document.fonts.ready]).then(() => {
+      if (!cancelled) isLoaded.current = true
+    })
+
+    // load hone tak 90% par rukega, uske baad 100% tak jayega
+    const timer = window.setInterval(() => {
+      setProgress((value) => {
+        const limit = isLoaded.current ? 100 : 90
+        return Math.min(value + 1, limit)
+      })
+    }, 20)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+      if (onWindowLoad) window.removeEventListener('load', onWindowLoad)
+    }
+  }, [])
+
   return (
-    <main className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-[#42649f] p-[clamp(1.5rem,7vw,7rem)]" id="home">
+    <main className="relative isolate min-h-[100svh] overflow-hidden " aria-label={TITLE}>
+      <SketchHoverDefs />
       <Navbar />
-      <p className="absolute left-[clamp(1.5rem,7vw,7rem)] top-[calc(70px+clamp(1rem,2vw,2rem))] z-10 m-0 text-xs tracking-[0.2em] text-[#e8f52e]">THE OFFICIAL FAN EXPERIENCE</p>
-      <h1 className="relative z-[-1] m-0 font-['ABC_Diatype_Compressed',sans-serif] text-[clamp(5rem,17vw,17rem)] font-[900] leading-[0.78] tracking-[-0.07em] text-[#f2f0e7] max-[700px]:text-[clamp(5rem,22vw,10rem)]">JUSTIN<br />BIEBER</h1>
-      <img className="absolute bottom-0 right-[12%] z-[-1] w-[min(62vw,920px)] max-h-[92svh] object-contain object-bottom max-[700px]:right-0 max-[700px]:w-[min(110vw,660px)] max-[700px]:max-h-[90svh]" src={justinBieber} alt="Justin Bieber performing" />
-      <a className="absolute bottom-[clamp(1.5rem,4vw,3rem)] right-[clamp(1.5rem,7vw,7rem)] flex items-center gap-3 text-[0.7rem] tracking-[0.15em] text-[#f2f0e7] no-underline" href="#about">SCROLL TO EXPLORE <span className="text-xl text-[#e8f52e]" aria-hidden="true">↓</span></a>
+
+      {/* bada title + side me date */}
+      <div className="absolute left-1/2 top-[24%] w-[64vw] -translate-x-1/2 max-[700px]:top-[28%] max-[700px]:w-[86vw]">
+        <p className="absolute right-full top-0 mr-[0.9vw] whitespace-nowrap font-serif text-[clamp(0.7rem,1vw,1.2rem)] font-bold italic leading-none tracking-[-0.06em] text-[#eeee5e] max-[700px]:bottom-full max-[700px]:left-0 max-[700px]:right-auto max-[700px]:top-auto max-[700px]:mb-3" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+          {DATE}
+        </p>
+        <h1 className="m-0 leading-none">
+          <span className="sr-only">{TITLE}</span>
+          {/* SVG se title har screen par poori width fit hota hai */}
+          <svg className="block h-auto w-full overflow-visible" viewBox="0 0 1330 400" aria-hidden="true">
+            <text
+              x="0"
+              y="396"
+              textLength="1330"
+              lengthAdjust="spacingAndGlyphs"
+              className="fill-[#eeee5e] font-['ABC_Diatype_Compressed',Impact,sans-serif] font-[900]"
+              fontSize="450"
+            >
+              {TITLE}
+            </text>
+          </svg>
+        </h1>
+      </div>
+
+      {/* cloud title ke upar overlap karega */}
+      <img
+        className="pointer-events-none absolute left-[59%] top-[58%] z-[1] h-auto w-[58vw] max-w-none -translate-x-1/2 max-[700px]:left-1/2 max-[700px]:top-[48%] max-[700px]:w-[130vw]"
+        src={cloud}
+        alt=""
+      />
+
+      <button className="sketch-hover group absolute bottom-[14.5%] left-1/2 z-10 flex -translate-x-1/2 items-center gap-[0.4rem] border-0 bg-transparent p-[0.35rem] font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.35rem,2.1vw,2.5rem)] font-[900] leading-none text-[#d34435] duration-[180ms] focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-current max-[700px]:bottom-[10%] motion-reduce:transition-none enabled:cursor-pointer" type="button" onClick={onEnter} disabled={!isReady}>
+        <span className="h-1 w-[clamp(2.5rem,4vw,4rem)] flex-none origin-right bg-current transition-transform duration-200 ease-[cubic-bezier(0.215,0.61,0.355,1)] group-enabled:group-hover:scale-x-125 group-enabled:group-focus-visible:scale-x-125 motion-reduce:transition-none" aria-hidden="true" />
+        <span className="min-w-[28px] text-center tabular-nums">
+          {isReady ? 'LISTEN' : `${progress}%`}
+        </span>
+        <span className="h-1 w-[clamp(2.5rem,4vw,4rem)] flex-none origin-left bg-current transition-transform duration-200 ease-[cubic-bezier(0.215,0.61,0.355,1)] group-enabled:group-hover:scale-x-125 group-enabled:group-focus-visible:scale-x-125 motion-reduce:transition-none" aria-hidden="true" />
+      </button>
+
     </main>
   )
 }

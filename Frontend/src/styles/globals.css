@@ -22,8 +22,8 @@
 :root {
   font-family: 'Portfolio Sans', sans-serif;
   font-weight: 400;
-  color: #f2f0e7;
-  background: #42649f;
+  color: var(--color-cloud);
+  background: var(--color-sky);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
