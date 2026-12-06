@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import JBLogo from './JBLogo'
 import SketchHoverDefs from './SketchHoverDefs'
 import justinBieber from '../../assets/images/hero/justin-bieber.png'
+import heroCloud from '../../assets/images/hero/Photorealistic Cumulus Cloud Cutout.png'
+import heroArtist from '../../assets/images/artist/images (2) (2).png'
+import musicArtwork from '../../assets/images/artist/jbMusicPic.jpg'
 
 type PreloaderProps = {
   onEnter: () => void
@@ -23,15 +26,17 @@ export default function Preloader({ onEnter }: PreloaderProps) {
       window.addEventListener('load', onWindowLoad, { once: true })
     })
 
-    // artist image
-    const imageLoaded = new Promise<void>((resolve) => {
+    // Load the images used after entering too, so ENTER only appears at 100% when the site is ready.
+    const preloadImage = (source: string) => new Promise<void>((resolve) => {
       const image = new Image()
-      image.onload = () => resolve()
-      image.onerror = () => resolve() // image fail ho to bhi atke nahi
-      image.src = justinBieber
+      const finish = () => resolve() // a missing image should not trap the preloader
+      image.onload = finish
+      image.onerror = finish
+      image.src = source
     })
+    const imagesLoaded = Promise.all([justinBieber, heroCloud, heroArtist, musicArtwork].map(preloadImage))
 
-    Promise.all([pageLoaded, imageLoaded, document.fonts.ready]).then(() => {
+    Promise.all([pageLoaded, imagesLoaded, document.fonts.ready]).then(() => {
       if (!cancelled) isLoaded.current = true
     })
 
