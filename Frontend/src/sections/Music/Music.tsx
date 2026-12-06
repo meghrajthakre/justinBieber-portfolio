@@ -1,5 +1,5 @@
 import { useContext, useEffect } from 'react'
-import artistImage from '../../assets/images/hero/justin-bieber.png'
+import artistImage from '../../assets/images/artist/jbMusicPic.jpg'
 import { MusicSheetCloseContext } from '../../components/common/MusicSheetContext'
 import CloseButton from '../../components/common/CloseButton'
 
