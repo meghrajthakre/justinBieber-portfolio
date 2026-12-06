@@ -4,6 +4,7 @@ import CloudTransition from './components/common/CloudTransition'
 import MusicSheet from './components/common/MusicSheet'
 import Hero from './sections/Hero/Hero'
 import Music from './sections/Music/Music'
+import Journey from './sections/Journey/Journey'
 import { useLenis } from './hooks/useLenis'
 
 export default function AppShell() {
@@ -20,6 +21,7 @@ export default function AppShell() {
       ) : (
         <div className="page">
           <Hero onEnter={() => setIsMusicOpen(true)} />
+          <Journey />
         </div>
       )}
       {isTransitioning && (
