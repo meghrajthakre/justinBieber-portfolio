@@ -4,7 +4,8 @@ import Navbar from '../../components/layout/Navbar'
 import RevealText from '../../components/animations/RevealText'
 import { useHeroReveal } from '../../hooks/useHeroReveal'
 // apni files ke naam/path yahan set karo
-import cloud from '../../assets/images/hero/cloudsss.png'
+import cloud from '../../assets/images/hero/Photorealistic Cumulus Cloud Cutout.png'
+import artistImage from '../../assets/images/artist/images (2) (2).png'
 
 const TITLE = 'PURPOSE'
 const DATE = 'October 30th, 2026'
@@ -60,7 +61,7 @@ export default function Preloader({ onEnter }: PreloaderProps) {
   }, [])
 
   return (
-    <main ref={heroRef} className="relative isolate min-h-[100svh] overflow-hidden " aria-label={TITLE}>
+    <main ref={heroRef} className="relative isolate min-h-[100svh] overflow-x-clip " aria-label={TITLE}>
       <SketchHoverDefs />
       <Navbar />
 
@@ -90,10 +91,19 @@ export default function Preloader({ onEnter }: PreloaderProps) {
         </h1>
       </div>
 
+      {/* transparent artist artwork layered underneath the cloud */}
+      <img
+        data-hero-image
+        className="pointer-events-none absolute left-[50%] top-[75%] z-[2] h-auto w-[min(42vw,520px)] max-w-none -translate-x-1/2 max-[700px]:left-1/2 max-[700px]:top-[44%] max-[700px]:w-[82vw]"
+        src={artistImage}
+        alt=""
+        aria-hidden="true"
+      />
+
       {/* cloud title ke upar overlap karega */}
       <img
         data-hero-image
-        className="pointer-events-none absolute left-[59%] top-[58%] z-[1] h-auto w-[58vw] max-w-none -translate-x-1/2 max-[700px]:left-1/2 max-[700px]:top-[48%] max-[700px]:w-[130vw]"
+        className="pointer-events-none absolute left-[59%] top-[58%] z-[1] h-auto w-[78vw] max-w-none -translate-x-1/2 max-[700px]:left-1/2 max-[700px]:top-[48%] max-[700px]:w-[130vw] z-10"
         src={cloud}
         alt=""
       />
