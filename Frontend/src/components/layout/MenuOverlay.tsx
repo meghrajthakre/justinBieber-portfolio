@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import gsap from 'gsap'
 import JBLogo from '../common/JBLogo'
 
@@ -139,7 +140,7 @@ export default function MenuOverlay({ onClose }: MenuOverlayProps) {
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [requestClose])
 
-  return (
+  return createPortal((
     <>
       {/* panel ke peeche halka dim, sirf slide ke waqt dikhta hai */}
       <div ref={backdropRef} className="pointer-events-none fixed inset-0 z-[99] bg-black/40 max-[700px]:hidden" aria-hidden="true" />
@@ -161,7 +162,7 @@ export default function MenuOverlay({ onClose }: MenuOverlayProps) {
             <ol className="m-0 list-none p-0">
               {chapters.map((chapter, index) => (
                 <li key={chapter} data-menu-item className="flex items-baseline gap-3">
-                  <span className="shrink-0 font-['Georgia','Times_New_Roman',serif] text-[clamp(0.7rem,0.9vw,1rem)] font-bold italic leading-none tracking-[-0.04em]">{String(index + 1).padStart(2, '0')} {'—'}</span>
+                  <span className="shrink-0 font-['Georgia','Times_New_Roman',serif] text-[clamp(0.7rem,0.9vw,1rem)] font-bold italic leading-none tracking-[-0.04em]">{String(index + 1).padStart(2, '0')} {'�'}</span>
                   <a href={`#chapter-${index + 1}`} onClick={requestClose} className="relative inline-block max-w-full font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(3rem,9vw,11rem)] font-black uppercase leading-[0.86] tracking-[-0.035em] transition-[translate,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] after:absolute after:bottom-[-0.08em] after:left-0 after:h-[0.06em] after:w-0 after:bg-[var(--color-yellow)] after:transition-[width] after:duration-500 hover:translate-x-3 hover:text-[var(--color-yellow)] hover:after:w-full max-[700px]:text-[clamp(2.8rem,12vw,5rem)]">
                     {chapter}
                   </a>
@@ -181,5 +182,5 @@ export default function MenuOverlay({ onClose }: MenuOverlayProps) {
         </div>
       </section>
     </>
-  )
+  ), document.body)
 }
