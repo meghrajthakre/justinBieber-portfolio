@@ -8,6 +8,7 @@ import { useHeroReveal } from '../../hooks/useHeroReveal'
 import HeroIntro from './HeroIntro'
 import ArtistReveal, { FRAME_PAD } from './ArtistReveal'
 import ChapterList from './ChapterList'
+import DescriptionReveal from './DescriptionReveal'
 // apni files ke naam/path yahan set karo
 import cloud from '../../assets/images/hero/Photorealistic Cumulus Cloud Cutout.png'
 import artistImage from '../../assets/images/artist/images (2) (2).png'
@@ -102,7 +103,7 @@ export default function Preloader({ onEnter }: HeroProps) {
       const vh = hero.clientHeight
       const mobile = vw <= 700
       if (mobile) return
-      const navbar = hero.querySelector<HTMLElement>('[data-scroll-navbar] nav[aria-label="Main navigation"]')
+      const navbar = document.querySelector<HTMLElement>('[data-scroll-navbar] nav[aria-label="Main navigation"]')
       const creamBackground = getComputedStyle(hero).backgroundColor
 
       // final box ka size
@@ -238,7 +239,11 @@ export default function Preloader({ onEnter }: HeroProps) {
         { clipPath: `inset(${insetY}px ${insetX}px ${insetY}px ${insetX}px)`, duration: P },
         D1,
       )
-      tl.to(document.documentElement, { '--scrollbar-track-color': creamBackground, duration: P }, D1)
+      tl.to(document.documentElement, {
+        '--scrollbar-track-color': creamBackground,
+        '--navbar-surface': creamBackground,
+        duration: P,
+      }, D1)
       // b) panel ke andar ka content bhi chhota hota hai
       tl.to('[data-scroll-inner]', { scale: mobile ? 0.45 : 0.5, duration: P }, D1)
 
@@ -309,7 +314,7 @@ export default function Preloader({ onEnter }: HeroProps) {
         if (window.innerWidth === lastWidth) return
         lastWidth = window.innerWidth
         ctx.revert()
-        hero.querySelector('[data-scroll-navbar] nav')?.removeAttribute('data-scroll-ink')
+        document.querySelector('[data-scroll-navbar] nav')?.removeAttribute('data-scroll-ink')
         ctx = gsap.context(build, hero)
         ScrollTrigger.refresh()
       }, 200)
@@ -320,11 +325,13 @@ export default function Preloader({ onEnter }: HeroProps) {
       window.clearTimeout(timer)
       window.removeEventListener('resize', onResize)
       ctx.revert()
-      hero.querySelector('[data-scroll-navbar] nav')?.removeAttribute('data-scroll-ink')
+      document.querySelector('[data-scroll-navbar] nav')?.removeAttribute('data-scroll-ink')
     }
   }, [isReady])
 
   return (
+    <>
+      <Navbar />
     <main
       ref={heroRef}
       id="home"
@@ -333,7 +340,6 @@ export default function Preloader({ onEnter }: HeroProps) {
       aria-label={TITLE}
     >
       <SketchHoverDefs />
-      <Navbar />
 
       <HeroIntro variant="mobile" title={TITLE} date={DATE} progress={progress} isReady={isReady} onEnter={onEnter} cloudSrc={cloud} artistSrc={artistImage} />
       <ArtistReveal variant="mobile" portraitSrc={portraitImage} leftWord={LEFT_WORD} rightWord={RIGHT_WORD}>
@@ -360,5 +366,7 @@ export default function Preloader({ onEnter }: HeroProps) {
       <ArtistReveal variant="desktop" portraitSrc={portraitImage} leftWord={LEFT_WORD} rightWord={RIGHT_WORD} />
       </div>
     </main>
+    <DescriptionReveal isReady={isReady} />
+    </>
   )
 }
