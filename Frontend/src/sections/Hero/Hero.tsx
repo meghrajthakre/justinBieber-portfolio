@@ -9,7 +9,7 @@ import { useHeroReveal } from '../../hooks/useHeroReveal'
 import cloud from '../../assets/images/hero/Photorealistic Cumulus Cloud Cutout.png'
 import artistImage from '../../assets/images/artist/images (2) (2).png'
 // NAYA: JUSTIN BIEBER aane ke baad ye pic aayegi (apni portrait ka path daalo)
-import portraitImage from '../../assets/images/artist/jbMusicPic.jpg'
+import portraitImage from '../../assets/images/artist/images (3).jfif'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -17,26 +17,42 @@ const TITLE = 'PURPOSE'
 const DATE = 'October 30th, 2026'
 
 // ---------- scroll animation settings (yahan se tweak karo) ----------
-const SKY = '#4264a3' // preloader panel ka blue
-const CREAM = '#ebe8df' // bahar se aane wala beige
-const RED = '#d34435' // frame + words
-const DARK = '#111111' // navbar text jab bg beige ho
+const SKY = 'var(--color-sky)'
+const CREAM = 'var(--color-cream-alt)'
+const RED = 'var(--color-red-alt)'
+const DARK = 'var(--color-blue-dark)'
 const TITLE_STOP_Y = 35 // PURPOSE ke letters ka top itne px (navbar ke andar) pe pahunche to shrink shuru
 const GLYPH_TOP = 0.2 // SVG box ke andar letters ka top kitna neeche hai (0.2 = 20%)
-const FRAME_PAD = 8 // frame aur andar ki pic ke beech ka total gap (border + beige)
-const FRAME_BORDER = 4 // red line ki thickness (px)
+const FRAME_PAD = 10 // cream gap between red border and portrait
+const FRAME_BORDER = 2 // red frame stroke
 
 const LEFT_WORD = 'JUSTIN'
 const RIGHT_WORD = 'BIEBER'
 
 // placeholder list, apne hisaab se badal lo
 const ITEMS = [
-  { title: 'FOUNDATIONS', years: '2009 – 2012' },
-  { title: 'GLOBALIZATION', years: '2013 – 2016' },
-  { title: 'CRYSTALLIZATION', years: '2017 – Today' },
+  { number: '01 —', title: 'THE BEGINNING', href: '#chapter-1' },
+  { number: '02 —', title: 'THE EVOLUTION', href: '#chapter-2' },
+  { number: '03 —', title: 'THE REINVENTION', href: '#chapter-3' },
 ]
 
-export default function Preloader() {
+// Scrollbar ki asli width naapta hai (overlay scrollbar wale devices pe 0 aata hai).
+// Pin ke baad scrollbar aa jata hai, isliye build() ke waqt width galat aati thi.
+// Ye value hamesha same rehti hai, chahe scrollbar abhi dikh raha ho ya nahi.
+const getScrollbarWidth = () => {
+  const el = document.createElement('div')
+  el.style.cssText = 'position:absolute;top:-9999px;width:100px;height:100px;overflow:scroll'
+  document.body.appendChild(el)
+  const width = el.offsetWidth - el.clientWidth
+  document.body.removeChild(el)
+  return width
+}
+
+type HeroProps = {
+  onEnter: () => void
+}
+
+export default function Preloader({ onEnter }: HeroProps) {
   const [progress, setProgress] = useState(1)
   const isLoaded = useRef(false)
   const heroRef = useRef<HTMLElement>(null)
@@ -89,8 +105,9 @@ export default function Preloader() {
     if (!hero || !isReady) return
 
     const build = () => {
-      // clientWidth: scrollbar ko chhodkar asli width (warna right border kat jata hai)
-      const vw = hero.clientWidth
+      // FIX: scrollbar ke saath wali width (1901 jaisi). Pehle hero.clientWidth tha jo
+      // build ke waqt scrollbar ke bina (1920) aata tha, isse right side ka gap bada ho jata tha.
+      const vw = window.innerWidth - getScrollbarWidth()
       const vh = hero.clientHeight
       const mobile = vw <= 700
 
@@ -211,7 +228,7 @@ export default function Preloader() {
       {/* bahar wala span position deta hai, andar wala span GSAP se slide hota hai */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-[3vw] top-1/2 z-[1] -translate-y-1/2 max-[700px]:hidden"
+        className="pointer-events-none absolute left-[3vw] right-[calc(50%+min(15vw,220px)+1vw)] top-1/2 z-[1] flex -translate-y-1/2 justify-end text-right max-[700px]:hidden"
       >
         <span
           data-word-left
@@ -223,7 +240,7 @@ export default function Preloader() {
       </span>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-[3vw] top-1/2 z-[1] -translate-y-1/2 max-[700px]:hidden"
+        className="pointer-events-none absolute left-[calc(50%+min(15vw,220px)+1vw)] right-[3vw] top-1/2 z-[1] -translate-y-1/2 text-left max-[700px]:hidden"
       >
         <span
           data-word-right
@@ -236,12 +253,14 @@ export default function Preloader() {
 
       <ul
         data-scroll-list
-        className="absolute bottom-[3svh] left-1/2 z-[3] m-0 -translate-x-1/2 list-none p-0 text-center font-['ABC_Diatype_Compressed',Impact,sans-serif] leading-[0.9] text-[#111] opacity-0 max-[700px]:bottom-[1.5svh]"
+        className="absolute bottom-[3svh] left-1/2 z-[3] m-0 -translate-x-1/2 list-none p-0 text-center font-['ABC_Diatype_Compressed',Impact,sans-serif] leading-[0.9] text-[var(--color-blue-dark)] opacity-0 max-[700px]:bottom-[1.5svh]"
       >
         {ITEMS.map((item) => (
-          <li key={item.title} className="text-[clamp(1.2rem,2.6vw,2.8rem)] font-[900]">
-            {item.title}{' '}
-            <em className="font-serif text-[0.35em] font-normal tracking-[-0.04em]">{item.years}</em>
+          <li key={item.href} className="text-[clamp(1.2rem,2.6vw,2.8rem)] font-[900]">
+            <a href={item.href} className="inline-flex items-baseline gap-[0.2em] text-inherit no-underline transition-colors hover:text-[var(--color-red)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-red)]">
+              <span className="text-[0.48em] text-[var(--color-red)]">{item.number}</span>
+              <span>{item.title}</span>
+            </a>
           </li>
         ))}
       </ul>
@@ -257,7 +276,7 @@ export default function Preloader() {
           <div data-scroll-content className="absolute inset-0">
             {/* bada title + side me date */}
             <div data-scroll-title className="absolute left-1/2 top-[24%] w-[64vw] -translate-x-1/2 max-[700px]:top-[28%] max-[700px]:w-[86vw]">
-              <p className="absolute right-full top-0 mr-[0.9vw] whitespace-nowrap font-serif text-[clamp(0.7rem,1vw,1.2rem)] font-bold italic leading-none tracking-[-0.06em] text-[#eeee5e] max-[700px]:bottom-full max-[700px]:left-0 max-[700px]:right-auto max-[700px]:top-auto max-[700px]:mb-3" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+              <p className="absolute right-full top-0 mr-[0.9vw] whitespace-nowrap font-serif text-[clamp(0.7rem,1vw,1.2rem)] font-bold italic leading-none tracking-[-0.06em] text-[var(--color-yellow-alt)] max-[700px]:bottom-full max-[700px]:left-0 max-[700px]:right-auto max-[700px]:top-auto max-[700px]:mb-3" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
                 <RevealText text={DATE} italic />
               </p>
               <h1 aria-label={TITLE} className="m-0 leading-none">
@@ -270,7 +289,7 @@ export default function Preloader() {
                         y="396"
                         textLength="1330"
                         lengthAdjust="spacingAndGlyphs"
-                        className="fill-[#eeee5e] font-['ABC_Diatype_Compressed',Impact,sans-serif] font-[900]"
+                        className="fill-[var(--color-yellow-alt)] font-['ABC_Diatype_Compressed',Impact,sans-serif] font-[900]"
                         fontSize="450"
                       >
                         {TITLE}
@@ -298,21 +317,20 @@ export default function Preloader() {
               alt=""
             />
 
-            {/* LISTEN ab kuch nahi kholta, sirf progress/label dikhata hai */}
-            <div className="sketch-hover group absolute bottom-[14.5%] left-1/2 z-10 flex -translate-x-1/2 items-center gap-[0.4rem] p-[0.35rem] font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.35rem,2.1vw,2.5rem)] font-[900] leading-none text-[#d34435] max-[700px]:bottom-[10%]">
+            <button type="button" onClick={onEnter} disabled={!isReady} aria-label="Open listening options" className="sketch-hover group absolute bottom-[14.5%] left-1/2 z-10 flex -translate-x-1/2 cursor-pointer items-center gap-[0.4rem] border-0 bg-transparent p-[0.35rem] font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.35rem,2.1vw,2.5rem)] font-[900] leading-none text-[var(--color-red-alt)] disabled:cursor-wait max-[700px]:bottom-[10%]">
               <span className="h-1 w-[clamp(2.5rem,4vw,4rem)] flex-none origin-right bg-current" aria-hidden="true" />
               <span className="min-w-[28px] text-center tabular-nums">
                 <RevealText text={isReady ? 'LISTEN' : `${progress}%`} className="min-w-[28px] text-center tabular-nums" />
               </span>
               <span className="h-1 w-[clamp(2.5rem,4vw,4rem)] flex-none origin-left bg-current" aria-hidden="true" />
-            </div>
+            </button>
           </div>
         </div>
 
         {/* portrait: shrink poora hone ke baad fade-in hoti hai (box ke rect pe) */}
         <img
           data-scroll-portrait
-          className="absolute z-[30] object-cover opacity-0"
+          className="pointer-events-none absolute z-[30] object-cover opacity-0"
           src={portraitImage}
           alt=""
         />

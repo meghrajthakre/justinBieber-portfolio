@@ -76,7 +76,6 @@ function hasContent(pixels: Uint8ClampedArray, width: number, height: number) {
 // snapshot ko tede-mede triangle tukdon me kaato
 function makeShards(snapshot: HTMLCanvasElement, cell: number) {
   const { width, height } = snapshot
-  const pixels = snapshot.getContext('2d')!.getImageData(0, 0, width, height).data
   const columns = Math.ceil(width / cell)
   const rows = Math.ceil(height / cell)
   const impact = { x: width / 2, y: height * 0.55 } // yahin se darar shuru hogi
