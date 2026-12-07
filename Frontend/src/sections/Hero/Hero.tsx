@@ -110,6 +110,7 @@ export default function Preloader({ onEnter }: HeroProps) {
       const vh = hero.clientHeight
       const mobile = vw <= 700
       const navbar = hero.querySelector<HTMLElement>('[data-scroll-navbar] nav[aria-label="Main navigation"]')
+      const creamBackground = getComputedStyle(hero).backgroundColor
 
       // final box ka size
       const W = mobile ? vw * 0.62 : Math.min(vw * 0.3, 440)
@@ -244,6 +245,7 @@ export default function Preloader({ onEnter }: HeroProps) {
         { clipPath: `inset(${insetY}px ${insetX}px ${insetY}px ${insetX}px)`, duration: P },
         D1,
       )
+      tl.to(document.documentElement, { '--scrollbar-track-color': creamBackground, duration: P }, D1)
       // b) panel ke andar ka content bhi chhota hota hai
       tl.to('[data-scroll-inner]', { scale: mobile ? 0.45 : 0.5, duration: P }, D1)
 
