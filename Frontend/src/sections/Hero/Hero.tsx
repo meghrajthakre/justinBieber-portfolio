@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import SketchHoverDefs from '../../components/common/SketchHoverDefs.tsx'
 import Navbar from '../../components/layout/Navbar'
 import RevealText from '../../components/animations/RevealText'
@@ -6,15 +8,35 @@ import { useHeroReveal } from '../../hooks/useHeroReveal'
 // apni files ke naam/path yahan set karo
 import cloud from '../../assets/images/hero/Photorealistic Cumulus Cloud Cutout.png'
 import artistImage from '../../assets/images/artist/images (2) (2).png'
+// NAYA: JUSTIN BIEBER aane ke baad ye pic aayegi (apni portrait ka path daalo)
+import portraitImage from '../../assets/images/artist/jbMusicPic.jpg'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const TITLE = 'PURPOSE'
 const DATE = 'October 30th, 2026'
 
-type PreloaderProps = {
-  onEnter: () => void
-}
+// ---------- scroll animation settings (yahan se tweak karo) ----------
+const SKY = '#4264a3' // preloader panel ka blue
+const CREAM = '#ebe8df' // bahar se aane wala beige
+const RED = '#d34435' // frame + words
+const DARK = '#111111' // navbar text jab bg beige ho
+const TITLE_STOP_Y = 35 // PURPOSE ke letters ka top itne px (navbar ke andar) pe pahunche to shrink shuru
+const GLYPH_TOP = 0.2 // SVG box ke andar letters ka top kitna neeche hai (0.2 = 20%)
+const FRAME_PAD = 8 // frame aur andar ki pic ke beech ka total gap (border + beige)
+const FRAME_BORDER = 4 // red line ki thickness (px)
 
-export default function Preloader({ onEnter }: PreloaderProps) {
+const LEFT_WORD = 'JUSTIN'
+const RIGHT_WORD = 'BIEBER'
+
+// placeholder list, apne hisaab se badal lo
+const ITEMS = [
+  { title: 'FOUNDATIONS', years: '2009 – 2012' },
+  { title: 'GLOBALIZATION', years: '2013 – 2016' },
+  { title: 'CRYSTALLIZATION', years: '2017 – Today' },
+]
+
+export default function Preloader() {
   const [progress, setProgress] = useState(1)
   const isLoaded = useRef(false)
   const heroRef = useRef<HTMLElement>(null)
@@ -60,62 +82,248 @@ export default function Preloader({ onEnter }: PreloaderProps) {
     }
   }, [])
 
+  // ================= SCROLL SEQUENCE =================
+  // timeline ki 1 unit = 1px scroll, isliye phase 1 bilkul normal scroll jaisa lagta hai
+  useLayoutEffect(() => {
+    const hero = heroRef.current
+    if (!hero || !isReady) return
+
+    const build = () => {
+      // clientWidth: scrollbar ko chhodkar asli width (warna right border kat jata hai)
+      const vw = hero.clientWidth
+      const vh = hero.clientHeight
+      const mobile = vw <= 700
+
+      // final box ka size
+      const W = mobile ? vw * 0.62 : Math.min(vw * 0.3, 440)
+      const H = mobile ? vh * 0.42 : vh * 0.6
+      const insetY = (vh - H) / 2 + FRAME_PAD
+      const insetX = (vw - W) / 2 + FRAME_PAD
+
+      // PURPOSE ke letters ka asli top (title ka div + SVG ke andar ka gap)
+      const titleTop = vh * (mobile ? 0.28 : 0.24)
+      const titleWidth = vw * (mobile ? 0.86 : 0.64)
+      const titleHeight = (titleWidth * 400) / 1330
+      const glyphTop = titleTop + titleHeight * GLYPH_TOP
+
+      const D1 = Math.max(glyphTop - TITLE_STOP_Y, 0) // phase 1: normal scroll distance
+      const P = Math.max(vh * 1.1, 800) // phase 2: shrink distance
+
+      gsap.set('[data-scroll-portrait]', {
+        left: insetX,
+        top: insetY,
+        width: W - FRAME_PAD * 2,
+        height: H - FRAME_PAD * 2,
+        opacity: 0,
+      })
+
+      const tl = gsap.timeline({ defaults: { ease: 'none' } })
+
+      // PHASE 1: PURPOSE navbar ke andar tak normal scroll ki tarah jata hai
+      tl.to('[data-scroll-content]', { y: -D1, duration: D1 }, 0)
+
+      // PHASE 2 (shrink): jaise hi trigger hit ho, sab ek saath shuru
+      // a) preloader panel shrink -> beige bahar se andar aata hai
+      tl.fromTo(
+        '[data-scroll-panel]',
+        { clipPath: 'inset(0px 0px 0px 0px)' },
+        { clipPath: `inset(${insetY}px ${insetX}px ${insetY}px ${insetX}px)`, duration: P },
+        D1,
+      )
+      // b) panel ke andar ka content bhi chhota hota hai
+      tl.to('[data-scroll-inner]', { scale: mobile ? 0.45 : 0.5, duration: P }, D1)
+      // c) red line shuru se hi dikhti hai aur panel ke saath shrink hoti hai
+      tl.fromTo(
+        '[data-scroll-frame]',
+        { left: 0, top: 0, width: vw, height: vh },
+        {
+          left: insetX - FRAME_PAD,
+          top: insetY - FRAME_PAD,
+          width: W,
+          height: H,
+          duration: P,
+        },
+        D1,
+      )
+      tl.fromTo('[data-scroll-frame]', { opacity: 0 }, { opacity: 1, duration: P * 0.04 }, D1)
+      // d) beige navbar tak pahunchte hi navbar text white -> dark
+      tl.to(document.documentElement, { '--color-cloud': DARK, duration: P * 0.15 }, D1 + P * 0.4)
+      // e) JUSTIN left se, BIEBER right se, shrink ke dauran aate hain
+      tl.fromTo('[data-word-left]', { xPercent: -160 }, { xPercent: 0, duration: P * 0.7 }, D1 + P * 0.3)
+      tl.fromTo('[data-word-right]', { xPercent: 160 }, { xPercent: 0, duration: P * 0.7 }, D1 + P * 0.3)
+
+      // PHASE 3: shrink + words poore hone ke BAAD pic change
+      const swapStart = D1 + P * 1.02
+      tl.to('[data-scroll-portrait]', { opacity: 1, duration: P * 0.12 }, swapStart)
+      const swapEnd = swapStart + P * 0.12
+
+      // PHASE 4: list + thoda hold
+      tl.fromTo('[data-scroll-list]', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: P * 0.1 }, swapEnd)
+      tl.to({}, { duration: P * 0.15 }, swapEnd + P * 0.1) // end pe thoda ruk kar pin khulega
+
+      ScrollTrigger.create({
+        animation: tl,
+        trigger: hero,
+        start: 'top top',
+        end: () => `+=${tl.duration()}`,
+        scrub: true,
+        pin: true,
+        anticipatePin: 1,
+      })
+    }
+
+    let ctx = gsap.context(build, hero)
+
+    // width badalne par dobara build (rotate / resize)
+    let lastWidth = window.innerWidth
+    let timer = 0
+    const onResize = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        if (window.innerWidth === lastWidth) return
+        lastWidth = window.innerWidth
+        ctx.revert()
+        ctx = gsap.context(build, hero)
+        ScrollTrigger.refresh()
+      }, 200)
+    }
+    window.addEventListener('resize', onResize)
+
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('resize', onResize)
+      ctx.revert()
+      document.documentElement.style.removeProperty('--color-cloud')
+    }
+  }, [isReady])
+
   return (
-    <main ref={heroRef} className="relative isolate min-h-[100svh] overflow-x-clip " aria-label={TITLE}>
+    <main
+      ref={heroRef}
+      className="relative isolate h-[100svh] overflow-hidden"
+      style={{ backgroundColor: CREAM }}
+      aria-label={TITLE}
+    >
       <SketchHoverDefs />
       <Navbar />
 
-      {/* bada title + side me date */}
-      <div className="absolute left-1/2 top-[24%] w-[64vw] -translate-x-1/2 max-[700px]:top-[28%] max-[700px]:w-[86vw]">
-        <p className="absolute right-full top-0 mr-[0.9vw] whitespace-nowrap font-serif text-[clamp(0.7rem,1vw,1.2rem)] font-bold italic leading-none tracking-[-0.06em] text-[#eeee5e] max-[700px]:bottom-full max-[700px]:left-0 max-[700px]:right-auto max-[700px]:top-auto max-[700px]:mb-3" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
-          <RevealText text={DATE} italic />
-        </p>
-        <h1 aria-label={TITLE} className="m-0 leading-none">
-          {/* SVG se title har screen par poori width fit hota hai */}
-          <span className="block w-full overflow-hidden pb-[0.12em] -mb-[0.12em]">
-            <span data-hero-word className="block w-full">
-              <svg className="block h-auto w-full overflow-visible" viewBox="0 0 1330 400" aria-hidden="true">
-                <text
-                  x="0"
-                  y="396"
-                  textLength="1330"
-                  lengthAdjust="spacingAndGlyphs"
-                  className="fill-[#eeee5e] font-['ABC_Diatype_Compressed',Impact,sans-serif] font-[900]"
-                  fontSize="450"
-                >
-                  {TITLE}
-                </text>
-              </svg>
-            </span>
-          </span>
-        </h1>
+      {/* ---------- LAYER B (neeche, beige page): JUSTIN BIEBER + list ---------- */}
+      {/* bahar wala span position deta hai, andar wala span GSAP se slide hota hai */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-[3vw] top-1/2 z-[1] -translate-y-1/2 max-[700px]:hidden"
+      >
+        <span
+          data-word-left
+          className="block select-none whitespace-nowrap font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(3.5rem,13vw,16rem)] font-[900] leading-[0.8]"
+          style={{ color: RED }}
+        >
+          {LEFT_WORD}
+        </span>
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[3vw] top-1/2 z-[1] -translate-y-1/2 max-[700px]:hidden"
+      >
+        <span
+          data-word-right
+          className="block select-none whitespace-nowrap font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(3.5rem,13vw,16rem)] font-[900] leading-[0.8]"
+          style={{ color: RED }}
+        >
+          {RIGHT_WORD}
+        </span>
+      </span>
+
+      <ul
+        data-scroll-list
+        className="absolute bottom-[3svh] left-1/2 z-[3] m-0 -translate-x-1/2 list-none p-0 text-center font-['ABC_Diatype_Compressed',Impact,sans-serif] leading-[0.9] text-[#111] opacity-0 max-[700px]:bottom-[1.5svh]"
+      >
+        {ITEMS.map((item) => (
+          <li key={item.title} className="text-[clamp(1.2rem,2.6vw,2.8rem)] font-[900]">
+            {item.title}{' '}
+            <em className="font-serif text-[0.35em] font-normal tracking-[-0.04em]">{item.years}</em>
+          </li>
+        ))}
+      </ul>
+
+      {/* ---------- LAYER A (upar): poora preloader panel, ye shrink hota hai ---------- */}
+      <div
+        data-scroll-panel
+        className="absolute inset-0 z-[5] overflow-hidden"
+        style={{ backgroundColor: SKY }}
+      >
+        <div data-scroll-inner className="absolute inset-0">
+          {/* content: phase 1 mein ye upar scroll hota hai */}
+          <div data-scroll-content className="absolute inset-0">
+            {/* bada title + side me date */}
+            <div data-scroll-title className="absolute left-1/2 top-[24%] w-[64vw] -translate-x-1/2 max-[700px]:top-[28%] max-[700px]:w-[86vw]">
+              <p className="absolute right-full top-0 mr-[0.9vw] whitespace-nowrap font-serif text-[clamp(0.7rem,1vw,1.2rem)] font-bold italic leading-none tracking-[-0.06em] text-[#eeee5e] max-[700px]:bottom-full max-[700px]:left-0 max-[700px]:right-auto max-[700px]:top-auto max-[700px]:mb-3" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+                <RevealText text={DATE} italic />
+              </p>
+              <h1 aria-label={TITLE} className="m-0 leading-none">
+                {/* SVG se title har screen par poori width fit hota hai */}
+                <span className="block w-full overflow-hidden pb-[0.12em] -mb-[0.12em]">
+                  <span data-hero-word className="block w-full">
+                    <svg className="block h-auto w-full overflow-visible" viewBox="0 0 1330 400" aria-hidden="true">
+                      <text
+                        x="0"
+                        y="396"
+                        textLength="1330"
+                        lengthAdjust="spacingAndGlyphs"
+                        className="fill-[#eeee5e] font-['ABC_Diatype_Compressed',Impact,sans-serif] font-[900]"
+                        fontSize="450"
+                      >
+                        {TITLE}
+                      </text>
+                    </svg>
+                  </span>
+                </span>
+              </h1>
+            </div>
+
+            {/* transparent artist artwork layered underneath the cloud */}
+            <img
+              data-hero-image
+              className="pointer-events-none absolute left-[50%] top-[75%] z-[2] h-auto w-[min(42vw,520px)] max-w-none -translate-x-1/2 max-[700px]:left-1/2 max-[700px]:top-[44%] max-[700px]:w-[82vw]"
+              src={artistImage}
+              alt=""
+              aria-hidden="true"
+            />
+
+            {/* cloud title ke upar overlap karega */}
+            <img
+              data-hero-image
+              className="pointer-events-none absolute left-[59%] top-[58%] z-[1] h-auto w-[78vw] max-w-none -translate-x-1/2 max-[700px]:left-1/2 max-[700px]:top-[48%] max-[700px]:w-[130vw] z-10"
+              src={cloud}
+              alt=""
+            />
+
+            {/* LISTEN ab kuch nahi kholta, sirf progress/label dikhata hai */}
+            <div className="sketch-hover group absolute bottom-[14.5%] left-1/2 z-10 flex -translate-x-1/2 items-center gap-[0.4rem] p-[0.35rem] font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.35rem,2.1vw,2.5rem)] font-[900] leading-none text-[#d34435] max-[700px]:bottom-[10%]">
+              <span className="h-1 w-[clamp(2.5rem,4vw,4rem)] flex-none origin-right bg-current" aria-hidden="true" />
+              <span className="min-w-[28px] text-center tabular-nums">
+                <RevealText text={isReady ? 'LISTEN' : `${progress}%`} className="min-w-[28px] text-center tabular-nums" />
+              </span>
+              <span className="h-1 w-[clamp(2.5rem,4vw,4rem)] flex-none origin-left bg-current" aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+
+        {/* portrait: shrink poora hone ke baad fade-in hoti hai (box ke rect pe) */}
+        <img
+          data-scroll-portrait
+          className="absolute z-[30] object-cover opacity-0"
+          src={portraitImage}
+          alt=""
+        />
       </div>
 
-      {/* transparent artist artwork layered underneath the cloud */}
-      <img
-        data-hero-image
-        className="pointer-events-none absolute left-[50%] top-[75%] z-[2] h-auto w-[min(42vw,520px)] max-w-none -translate-x-1/2 max-[700px]:left-1/2 max-[700px]:top-[44%] max-[700px]:w-[82vw]"
-        src={artistImage}
-        alt=""
-        aria-hidden="true"
+      {/* red line: scroll trigger hit hote hi dikhti hai aur panel ke saath shrink hoti hai */}
+      <div
+        data-scroll-frame
+        className="pointer-events-none absolute z-[6] box-border opacity-0"
+        style={{ border: `${FRAME_BORDER}px solid ${RED}` }}
       />
-
-      {/* cloud title ke upar overlap karega */}
-      <img
-        data-hero-image
-        className="pointer-events-none absolute left-[59%] top-[58%] z-[1] h-auto w-[78vw] max-w-none -translate-x-1/2 max-[700px]:left-1/2 max-[700px]:top-[48%] max-[700px]:w-[130vw] z-10"
-        src={cloud}
-        alt=""
-      />
-
-      <button className="sketch-hover group absolute bottom-[14.5%] left-1/2 z-10 flex -translate-x-1/2 items-center gap-[0.4rem] border-0 bg-transparent p-[0.35rem] font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.35rem,2.1vw,2.5rem)] font-[900] leading-none text-[#d34435] duration-[180ms] focus-visible:outline-2 focus-visible:outline-offset-[6px] focus-visible:outline-current max-[700px]:bottom-[10%] motion-reduce:transition-none enabled:cursor-pointer" type="button" onClick={onEnter} disabled={!isReady}>
-        <span className="h-1 w-[clamp(2.5rem,4vw,4rem)] flex-none origin-right bg-current transition-transform duration-200 ease-[cubic-bezier(0.215,0.61,0.355,1)] group-enabled:group-hover:scale-x-125 group-enabled:group-focus-visible:scale-x-125 motion-reduce:transition-none" aria-hidden="true" />
-        <span className="min-w-[28px] text-center tabular-nums">
-          <RevealText text={isReady ? 'LISTEN' : `${progress}%`} className="min-w-[28px] text-center tabular-nums" />
-        </span>
-        <span className="h-1 w-[clamp(2.5rem,4vw,4rem)] flex-none origin-left bg-current transition-transform duration-200 ease-[cubic-bezier(0.215,0.61,0.355,1)] group-enabled:group-hover:scale-x-125 group-enabled:group-focus-visible:scale-x-125 motion-reduce:transition-none" aria-hidden="true" />
-      </button>
-
     </main>
   )
 }
