@@ -7,8 +7,8 @@ gsap.registerPlugin(ScrollTrigger)
 const DEFAULT_TEXT =
   'From a kid with a guitar on YouTube to one of the biggest names in pop. A journey of music, growth, and records that brought the world together.'
 
-const STAGGER = 0.03
-const DURATION = 0.8
+const DURATION = 1.4 // lamba time = zyada smooth
+const EASE = 'expo.out' // shuru mein tez, end mein bahut soft landing
 const START = 'top 55%'
 
 type DescriptionRevealProps = {
@@ -33,16 +33,17 @@ export default function DescriptionReveal({ isReady, text = DEFAULT_TEXT }: Desc
       if (!words.length) return
 
       // Layout effect mein mask lagao, trigger ko Hero ke pin ke baad measure karo.
-      gsap.set(words, { yPercent: 115 })
+      gsap.set(words, { yPercent: 115, opacity: 0 })
       frame = window.requestAnimationFrame(() => {
         if (!section.isConnected) return
 
         ctx.add(() => {
+          // stagger nahi hai: saare words ek saath apni jagah se upar reveal hote hain
           gsap.to(words, {
             yPercent: 0,
+            opacity: 1,
             duration: DURATION,
-            ease: 'power3.out',
-            stagger: STAGGER,
+            ease: EASE,
             scrollTrigger: {
               trigger: section,
               start: START,
