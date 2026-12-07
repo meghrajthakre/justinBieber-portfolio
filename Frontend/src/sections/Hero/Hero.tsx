@@ -126,13 +126,70 @@ export default function Preloader({ onEnter }: HeroProps) {
       const D1 = Math.max(glyphTop - TITLE_STOP_Y, 0) // phase 1: normal scroll distance
       const P = Math.max(vh * 1.1, 800) // phase 2: shrink distance
 
-      gsap.set('[data-scroll-portrait]', {
-        left: insetX,
-        top: insetY,
-        width: W - FRAME_PAD * 2,
-        height: H - FRAME_PAD * 2,
-        opacity: 0,
-      })
+      // ---------- CLOUD-BLOB WIPE setup (box ke andar, final rect pe) ----------
+      const w = W - FRAME_PAD * 2
+      const h = H - FRAME_PAD * 2
+      const NS = 'http://www.w3.org/2000/svg'
+      const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max)
+      const easeOut = (t: number) => Math.sin((t * Math.PI) / 2)
+
+      const wipe = hero.querySelector<SVGSVGElement>('[data-scroll-wipe]')!
+      const creamG = wipe.querySelector('[data-cream-circles]')!
+      const revealG = wipe.querySelector('[data-reveal-circles]')!
+      gsap.set(wipe, { left: insetX, top: insetY, width: w, height: h })
+      wipe.setAttribute('viewBox', `0 0 ${w} ${h}`)
+
+      // filter / mask / image ko box ke size pe set karo
+      const setBox = (el: Element | null, attrs: Record<string, number>) =>
+        el && Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)))
+      const rect = { x: 0, y: 0, width: w, height: h }
+      setBox(wipe.querySelector('#jb-goo'), rect)
+      setBox(wipe.querySelector('#jb-reveal-mask'), rect)
+      setBox(wipe.querySelector('[data-mask-bg]'), rect)
+      setBox(wipe.querySelector('[data-reveal-fill]'), rect)
+      setBox(wipe.querySelector('[data-wipe-image]'), rect)
+
+      // blobs: grid of circles, neeche wale pehle bade hote hain (neeche se upar wave)
+      creamG.replaceChildren()
+      revealG.replaceChildren()
+      const cell = Math.max(Math.min(w, h) / 6.5, 36)
+      wipe.querySelector('[data-goo-blur]')?.setAttribute('stdDeviation', String(cell * 0.16))
+      const cols = Math.ceil(w / cell) + 2
+      const rows = Math.ceil(h / cell) + 2
+      type Blob = { delay: number; rMax: number; cream: SVGCircleElement; reveal: SVGCircleElement }
+      const blobs: Blob[] = []
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const cx = (col - 0.5) * cell + (Math.random() - 0.5) * cell * 0.5
+          const cy = (row - 0.5) * cell + (Math.random() - 0.5) * cell * 0.5
+          const yn = clamp(cy / h, 0, 1)
+          const makeCircle = (parent: Element) => {
+            const c = document.createElementNS(NS, 'circle')
+            c.setAttribute('cx', String(cx))
+            c.setAttribute('cy', String(cy))
+            c.setAttribute('r', '0')
+            parent.appendChild(c)
+            return c
+          }
+          blobs.push({
+            delay: (1 - yn) * 0.6 + Math.random() * 0.1,
+            rMax: cell * (0.95 + Math.random() * 0.35),
+            cream: makeCircle(creamG),
+            reveal: makeCircle(revealG),
+          })
+        }
+      }
+
+      // wave.cream: beige blobs visual ko kha jate hain | wave.reveal: portrait blobs se aati hai
+      const wave = { cream: 0, reveal: 0 }
+      const paintWipe = () => {
+        for (const b of blobs) {
+          const a = easeOut(clamp((wave.cream - b.delay) / 0.3, 0, 1))
+          const r = easeOut(clamp((wave.reveal - b.delay) / 0.3, 0, 1))
+          b.cream.setAttribute('r', String(b.rMax * a))
+          b.reveal.setAttribute('r', String(b.rMax * r))
+        }
+      }
 
       const tl = gsap.timeline({ defaults: { ease: 'none' } })
 
@@ -169,10 +226,17 @@ export default function Preloader({ onEnter }: HeroProps) {
       tl.fromTo('[data-word-left]', { xPercent: -160 }, { xPercent: 0, duration: P * 0.7 }, D1 + P * 0.3)
       tl.fromTo('[data-word-right]', { xPercent: 160 }, { xPercent: 0, duration: P * 0.7 }, D1 + P * 0.3)
 
-      // PHASE 3: shrink + words poore hone ke BAAD pic change
+      // PHASE 3: shrink + words poore hone ke BAAD cloud-blob wipe se pic change
       const swapStart = D1 + P * 1.02
-      tl.to('[data-scroll-portrait]', { opacity: 1, duration: P * 0.12 }, swapStart)
-      const swapEnd = swapStart + P * 0.12
+      const wipeDur = P * 0.35
+      // 1) beige blobs neeche se upar visual ko kha jate hain
+      tl.to(wave, { cream: 1, duration: wipeDur, onUpdate: paintWipe }, swapStart)
+      // 2) thodi der baad portrait bhi blobs ke bumpy edge ke saath neeche se upar aati hai
+      tl.to(wave, { reveal: 1, duration: wipeDur, onUpdate: paintWipe }, swapStart + P * 0.12)
+      // 3) end mein chhote gaps band karne ke liye pic ko poora bhar do
+      const wipeEnd = swapStart + P * 0.12 + wipeDur
+      tl.to('[data-reveal-fill]', { opacity: 1, duration: P * 0.05 }, wipeEnd - P * 0.05)
+      const swapEnd = wipeEnd
 
       // PHASE 4: list + thoda hold
       tl.fromTo('[data-scroll-list]', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: P * 0.1 }, swapEnd)
@@ -327,13 +391,36 @@ export default function Preloader({ onEnter }: HeroProps) {
           </div>
         </div>
 
-        {/* portrait: shrink poora hone ke baad fade-in hoti hai (box ke rect pe) */}
-        <img
-          data-scroll-portrait
-          className="pointer-events-none absolute z-[30] object-cover opacity-0"
-          src={portraitImage}
-          alt=""
-        />
+        {/* cloud-blob wipe: beige blobs visual khate hain, phir portrait blob-mask se reveal hoti hai.
+            Size / circles sab build() mein JS se set hote hain (box ke rect pe). */}
+        <svg data-scroll-wipe aria-hidden="true" className="pointer-events-none absolute z-[30]">
+          <defs>
+            {/* goo filter: circles aapas mein judkar cloud jaisa bumpy shape banate hain */}
+            <filter id="jb-goo" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+              <feGaussianBlur data-goo-blur in="SourceGraphic" stdDeviation="10" result="blur" />
+              <feColorMatrix
+                in="blur"
+                mode="matrix"
+                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
+                result="goo"
+              />
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="noise" />
+              <feDisplacementMap in="goo" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <mask id="jb-reveal-mask" maskUnits="userSpaceOnUse">
+              <rect data-mask-bg fill="black" />
+              <g data-reveal-circles fill="white" filter="url(#jb-goo)" />
+              <rect data-reveal-fill fill="white" opacity="0" />
+            </mask>
+          </defs>
+          <g data-cream-circles filter="url(#jb-goo)" style={{ fill: CREAM }} />
+          <image
+            data-wipe-image
+            href={portraitImage}
+            preserveAspectRatio="xMidYMid slice"
+            mask="url(#jb-reveal-mask)"
+          />
+        </svg>
       </div>
 
       {/* red line: scroll trigger hit hote hi dikhti hai aur panel ke saath shrink hoti hai */}
