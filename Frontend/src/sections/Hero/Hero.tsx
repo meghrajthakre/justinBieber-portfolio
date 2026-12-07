@@ -245,6 +245,7 @@ export default function Preloader({ onEnter }: HeroProps) {
       )
       // b) panel ke andar ka content bhi chhota hota hai
       tl.to('[data-scroll-inner]', { scale: mobile ? 0.45 : 0.5, duration: P }, D1)
+
       // c) red line shuru se hi dikhti hai aur panel ke saath shrink hoti hai
       tl.fromTo(
         '[data-scroll-frame]',
@@ -259,6 +260,7 @@ export default function Preloader({ onEnter }: HeroProps) {
         D1,
       )
       tl.fromTo('[data-scroll-frame]', { opacity: 0 }, { opacity: 1, duration: P * 0.04 }, D1)
+
       // e) JUSTIN left se, BIEBER right se, shrink ke dauran aate hain
       tl.fromTo('[data-word-left]', { xPercent: -160 }, { xPercent: 0, duration: P * 0.7 }, D1 + P * 0.3)
       tl.fromTo('[data-word-right]', { xPercent: 160 }, { xPercent: 0, duration: P * 0.7 }, D1 + P * 0.3)
@@ -275,9 +277,15 @@ export default function Preloader({ onEnter }: HeroProps) {
       tl.to('[data-reveal-fill]', { opacity: 1, duration: P * 0.05 }, wipeEnd - P * 0.05)
       const swapEnd = wipeEnd
 
-      // PHASE 4: list + thoda hold
-      tl.fromTo('[data-scroll-list]', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: P * 0.1 }, swapEnd)
-      tl.to({}, { duration: P * 0.15 }, swapEnd + P * 0.1) // end pe thoda ruk kar pin khulega
+      // PHASE 4: chapters ek-ek word stagger ke saath aate hain + thoda hold
+      tl.set('[data-scroll-list]', { opacity: 1 }, swapEnd)
+      tl.fromTo(
+        '[data-list-word]',
+        { yPercent: 110, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: P * 0.05, stagger: P * 0.012 },
+        swapEnd,
+      )
+      tl.to({}, { duration: P * 0.15 }, swapEnd + P * 0.15) // end pe thoda ruk kar pin khulega
 
       ScrollTrigger.create({
         animation: tl,
@@ -364,8 +372,16 @@ export default function Preloader({ onEnter }: HeroProps) {
         {ITEMS.map((item) => (
           <li key={item.href} className="text-[clamp(1.2rem,2.6vw,2.8rem)] font-[900]">
             <a href={item.href} className="sketch-hover inline-flex items-baseline gap-[0.2em] text-inherit no-underline transition-colors hover:text-[var(--color-red)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-red)]">
-              <span className="text-[0.48em] text-[var(--color-red)]">{item.number}</span>
-              <span>{item.title}</span>
+              <span className="-my-[0.06em] inline-block overflow-hidden py-[0.06em] text-[0.48em] text-[var(--color-red)]">
+                <span data-list-word className="inline-block">{item.number}</span>
+              </span>
+              <span className="inline-flex gap-[0.25em]">
+                {item.title.split(' ').map((word, i) => (
+                  <span key={i} className="-my-[0.06em] inline-block overflow-hidden py-[0.06em]">
+                    <span data-list-word className="inline-block">{word}</span>
+                  </span>
+                ))}
+              </span>
             </a>
           </li>
         ))}
@@ -441,7 +457,7 @@ export default function Preloader({ onEnter }: HeroProps) {
       <div
         data-scroll-frame
         className="pointer-events-none absolute z-[6] box-border opacity-0"
-        style={{ border: `${FRAME_BORDER}px solid ${RED}` }}
+        style={{ border: `${FRAME_BORDER}px dotted ${RED}` }}
       />
     </main>
   )
