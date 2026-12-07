@@ -12,6 +12,7 @@
   --color-yellow-alt: #eeee5e;
   --color-red: #e4332a;
   --color-red-alt: #d34435;
+  --color-ink: #111111;
 
   --color-sky: var(--color-blue);
   --color-sunshine: var(--color-yellow);
