@@ -4,8 +4,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import SketchHoverDefs from '../../components/common/SketchHoverDefs.tsx'
 import CloudBlobWipe from '../../components/animations/CloudBlobWipe.tsx'
 import Navbar from '../../components/layout/Navbar'
-import RevealText from '../../components/animations/RevealText'
 import { useHeroReveal } from '../../hooks/useHeroReveal'
+import HeroIntro from './HeroIntro'
+import ArtistReveal, { FRAME_PAD } from './ArtistReveal'
+import ChapterList from './ChapterList'
 // apni files ke naam/path yahan set karo
 import cloud from '../../assets/images/hero/Photorealistic Cumulus Cloud Cutout.png'
 import artistImage from '../../assets/images/artist/images (2) (2).png'
@@ -20,22 +22,12 @@ const DATE = 'March 9, 2026'
 // ---------- scroll animation settings (yahan se tweak karo) ----------
 const SKY = 'var(--color-sky)'
 const CREAM = 'var(--color-cream-alt)'
-const RED = 'var(--color-red-alt)'
 const TITLE_STOP_Y = 35 // PURPOSE ke letters ka top itne px (navbar ke andar) pe pahunche to shrink shuru
 const GLYPH_TOP = 0.2 // SVG box ke andar letters ka top kitna neeche hai (0.2 = 20%)
-const FRAME_PAD = 10 // cream gap between red border and portrait
-const FRAME_BORDER = 2 // red frame stroke
 const SCRUB = 0.5 // scroll ke saath animation ka smoothing (0 = bilkul tight, bada = zyada smooth)
 
 const LEFT_WORD = 'JUSTIN'
 const RIGHT_WORD = 'BIEBER'
-
-// placeholder list, apne hisaab se badal lo
-const ITEMS = [
-  { number: '01 —', title: 'THE BEGINNING', href: '#chapter-1' },
-  { number: '02 —', title: 'THE EVOLUTION', href: '#chapter-2' },
-  { number: '03 —', title: 'THE REINVENTION', href: '#chapter-3' },
-]
 
 // Scrollbar ki asli width naapta hai (overlay scrollbar wale devices pe 0 aata hai).
 // Pin ke baad scrollbar aa jata hai, isliye build() ke waqt width galat aati thi.
@@ -343,88 +335,14 @@ export default function Preloader({ onEnter }: HeroProps) {
       <SketchHoverDefs />
       <Navbar />
 
-      <section className="relative hidden min-h-[calc(100svh-56px)] flex-col items-center overflow-hidden bg-[var(--color-sky)] px-5 pb-10 pt-8 text-center text-[var(--color-cream)] max-[700px]:flex">
-        <p className="relative z-[3] m-0 font-serif text-sm font-bold italic text-[var(--color-yellow-alt)]">{DATE}</p>
-        <h1 className="relative z-[3] m-0 mt-3 w-full">
-          <svg className="block h-auto w-full" viewBox="0 0 1330 400" aria-label={TITLE} role="img">
-            <text x="0" y="396" textLength="1330" lengthAdjust="spacingAndGlyphs" className="fill-[var(--color-yellow-alt)] font-['ABC_Diatype_Compressed',Impact,sans-serif]" fontSize="450">{TITLE}</text>
-          </svg>
-        </h1>
-        <img src={artistImage} alt="Justin Bieber" className="pointer-events-none absolute bottom-0 left-1/2 z-[2] max-h-[58svh] w-[94vw] max-w-[520px] -translate-x-1/2 object-contain object-bottom" />
-        <img src={cloud} alt="" aria-hidden="true" className="pointer-events-none absolute bottom-[-4%] left-1/2 z-[1] h-[48%] w-[145vw] max-w-none -translate-x-1/2 object-contain object-bottom opacity-90" />
-        <button type="button" onClick={onEnter} disabled={!isReady} className="sketch-hover absolute bottom-[9%] left-1/2 z-[4] flex -translate-x-1/2 items-center gap-2 border-0 bg-transparent px-3 py-2 font-['ABC_Diatype_Compressed',Impact,sans-serif] text-2xl font-[900] text-[var(--color-red-alt)] disabled:opacity-60">
-          <span className="h-[3px] w-8 bg-current" aria-hidden="true" />
-          {isReady ? 'LISTEN' : `${progress}%`}
-          <span className="h-[3px] w-8 bg-current" aria-hidden="true" />
-        </button>
-      </section>
-
-      <section className="relative hidden flex-col items-center bg-[var(--color-cream-alt)] px-5 pb-12 pt-10 text-[var(--color-ink)] max-[700px]:flex">
-        <h2 className="m-0 text-center font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(3.8rem,15vw,6rem)] font-[900] leading-[0.82] tracking-[-0.05em] text-[var(--color-red-alt)]">JUSTIN<br />BIEBER</h2>
-        <div className="mt-5 w-[min(72vw,340px)] border-2 border-[var(--color-red-alt)] p-1.5">
-          <img src={portraitImage} alt="Justin Bieber portrait" className="block aspect-[3/4] w-full bg-black object-cover object-top" />
-        </div>
-        <ul className="mt-7 flex w-full max-w-[420px] list-none flex-col gap-3 p-0 font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.45rem,6vw,2.2rem)] font-[900] leading-none">
-          {ITEMS.map((item) => (
-            <li key={item.href}>
-              <a href={item.href} className="inline-flex items-baseline gap-2 text-inherit no-underline hover:text-[var(--color-red)]">
-                <span className="text-[0.48em]">{item.number}</span>{item.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <HeroIntro variant="mobile" title={TITLE} date={DATE} progress={progress} isReady={isReady} onEnter={onEnter} cloudSrc={cloud} artistSrc={artistImage} />
+      <ArtistReveal variant="mobile" portraitSrc={portraitImage} leftWord={LEFT_WORD} rightWord={RIGHT_WORD}>
+        <ChapterList variant="mobile" />
+      </ArtistReveal>
 
       <div className="max-[700px]:hidden">
 
-      {/* ---------- LAYER B (neeche, beige page): JUSTIN BIEBER + list ---------- */}
-      {/* bahar wala span position deta hai, andar wala span GSAP se slide hota hai */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute left-[3vw] right-[calc(50%+min(15vw,220px)+1vw)] top-1/2 z-[1] flex -translate-y-1/2 justify-end text-right max-[700px]:hidden"
-      >
-        <span
-          data-word-left
-          className="block select-none whitespace-nowrap font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(5rem,22vw,27rem)] font-[900] leading-[0.8] tracking-[-0.055em]"
-          style={{ color: RED }}
-        >
-          {LEFT_WORD}
-        </span>
-      </span>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute left-[calc(50%+min(15vw,220px)+1vw)] right-[3vw] top-1/2 z-[1] -translate-y-1/2 text-left max-[700px]:hidden"
-      >
-        <span
-          data-word-right
-          className="block select-none whitespace-nowrap font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(5rem,22vw,27rem)] font-[900] leading-[0.8] tracking-[-0.055em]"
-          style={{ color: RED }}
-        >
-          {RIGHT_WORD}
-        </span>
-      </span>
-
-      <ul
-        data-scroll-list
-        className="absolute bottom-[3svh] left-1/2 z-[3] m-0 -translate-x-1/2 list-none p-0 text-center font-['ABC_Diatype_Compressed',Impact,sans-serif] leading-[0.9] text-[var(--color-ink)] opacity-0 max-[700px]:bottom-[1.5svh]"
-      >
-        {ITEMS.map((item) => (
-          <li key={item.href} className="text-[clamp(1.2rem,2.6vw,2.8rem)] font-[900]">
-            <a href={item.href} className="sketch-hover inline-flex items-baseline gap-[0.2em] text-inherit no-underline transition-colors hover:text-[var(--color-red)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-red)]">
-              <span className="-my-[0.06em] inline-block overflow-hidden py-[0.06em] text-[0.48em] text-[var(--color-red)]">
-                <span data-list-word className="inline-block">{item.number}</span>
-              </span>
-              <span className="inline-flex gap-[0.25em]">
-                {item.title.split(' ').map((word, i) => (
-                  <span key={i} className="-my-[0.06em] inline-block overflow-hidden py-[0.06em]">
-                    <span data-list-word className="inline-block">{word}</span>
-                  </span>
-                ))}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <ChapterList variant="desktop" />
 
       {/* ---------- LAYER A (upar): poora preloader panel, ye shrink hota hai ---------- */}
       <div
@@ -433,71 +351,13 @@ export default function Preloader({ onEnter }: HeroProps) {
         style={{ backgroundColor: SKY }}
       >
         <div data-scroll-inner className="absolute inset-0">
-          {/* content: phase 1 mein ye upar scroll hota hai */}
-          <div data-scroll-content className="absolute inset-0">
-            {/* bada title + side me date */}
-            <div data-scroll-title className="absolute left-1/2 top-[24%] w-[64vw] -translate-x-1/2 max-[700px]:top-[28%] max-[700px]:w-[86vw]">
-              <p className="absolute right-full top-0 mr-[0.9vw] whitespace-nowrap font-serif text-[clamp(0.7rem,1vw,1.2rem)] font-bold italic leading-none tracking-[-0.06em] text-[var(--color-yellow-alt)] max-[700px]:bottom-full max-[700px]:left-0 max-[700px]:right-auto max-[700px]:top-auto max-[700px]:mb-3" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
-                <RevealText text={DATE} italic />
-              </p>
-              <h1 aria-label={TITLE} className="m-0 leading-none">
-                {/* SVG se title har screen par poori width fit hota hai */}
-                <span className="block w-full overflow-hidden pb-[0.12em] -mb-[0.12em]">
-                  <span data-hero-word className="block w-full">
-                    <svg className="block h-auto w-full overflow-visible" viewBox="0 0 1330 400" aria-hidden="true">
-                      <text
-                        x="0"
-                        y="396"
-                        textLength="1330"
-                        lengthAdjust="spacingAndGlyphs"
-                        className="fill-[var(--color-yellow-alt)] font-['ABC_Diatype_Compressed',Impact,sans-serif] font-[900]"
-                        fontSize="450"
-                      >
-                        {TITLE}
-                      </text>
-                    </svg>
-                  </span>
-                </span>
-              </h1>
-            </div>
-
-            {/* transparent artist artwork layered underneath the cloud */}
-            <img
-              data-hero-image
-              className="pointer-events-none absolute left-[50%] top-[75%] z-[2] h-auto w-[min(42vw,520px)] max-w-none -translate-x-1/2 max-[700px]:left-1/2 max-[700px]:top-[44%] max-[700px]:w-[82vw]"
-              src={artistImage}
-              alt=""
-              aria-hidden="true"
-            />
-
-            {/* cloud title ke upar overlap karega */}
-            <img
-              data-hero-image
-              className="pointer-events-none absolute left-[59%] top-[58%] z-[1] h-auto w-[78vw] max-w-none -translate-x-1/2 max-[700px]:left-1/2 max-[700px]:top-[48%] max-[700px]:w-[130vw] z-10"
-              src={cloud}
-              alt=""
-            />
-
-            <button type="button" onClick={onEnter} disabled={!isReady} aria-label="Open listening options" className="sketch-hover group absolute bottom-[14.5%] left-1/2 z-10 flex -translate-x-1/2 cursor-pointer items-center gap-[0.4rem] border-0 bg-transparent p-[0.35rem] font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.35rem,2.1vw,2.5rem)] font-[900] leading-none text-[var(--color-red-alt)] disabled:cursor-wait max-[700px]:bottom-[10%]">
-              <span className="h-1 w-[clamp(2.5rem,4vw,4rem)] flex-none origin-right bg-current" aria-hidden="true" />
-              <span className="min-w-[28px] text-center tabular-nums">
-                <RevealText text={isReady ? 'LISTEN' : `${progress}%`} className="min-w-[28px] text-center tabular-nums" />
-              </span>
-              <span className="h-1 w-[clamp(2.5rem,4vw,4rem)] flex-none origin-left bg-current" aria-hidden="true" />
-            </button>
-          </div>
+          <HeroIntro variant="desktop" title={TITLE} date={DATE} progress={progress} isReady={isReady} onEnter={onEnter} cloudSrc={cloud} artistSrc={artistImage} />
         </div>
-
         {/* cloud-blob wipe: beige blobs visual khate hain, phir portrait blob-mask se reveal hoti hai */}
         <CloudBlobWipe portraitSrc={portraitImage} />
       </div>
 
-      {/* red line: scroll trigger hit hote hi dikhti hai aur panel ke saath shrink hoti hai */}
-      <div
-        data-scroll-frame
-        className="pointer-events-none absolute z-[6] box-border opacity-0"
-        style={{ border: `${FRAME_BORDER}px dotted ${RED}` }}
-      />
+      <ArtistReveal variant="desktop" portraitSrc={portraitImage} leftWord={LEFT_WORD} rightWord={RIGHT_WORD} />
       </div>
     </main>
   )
