@@ -49,7 +49,9 @@ export default function Music() {
         aria-label="Listen to Justin Bieber"
         aria-modal="true"
         role="dialog"
-        className="relative h-[min(94svh,760px)] w-[min(50vw,600px)] max-w-none overflow-y-auto bg-[var(--color-cream-alt)] text-[var(--color-blue-dark)] shadow-2xl"
+        data-lenis-prevent
+        tabIndex={0}
+        className="relative h-[min(94svh,760px)] w-[min(50vw,600px)] max-w-none overflow-y-auto overscroll-contain bg-[var(--color-cream-alt)] text-[var(--color-blue-dark)] shadow-2xl"
       >
         <CloseButton onClick={onClose} />
 
