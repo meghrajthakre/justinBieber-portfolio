@@ -117,13 +117,14 @@ export default function Preloader({ onEnter }: HeroProps) {
       const insetY = (vh - H) / 2 + FRAME_PAD
       const insetX = (vw - W) / 2 + FRAME_PAD
 
-      // PURPOSE ke letters ka asli top (title ka div + SVG ke andar ka gap)
+      // PURPOSE ke letters ka asli top/bottom (title ka div + SVG ke andar ka gap)
       const titleTop = vh * (mobile ? 0.28 : 0.24)
       const titleWidth = vw * (mobile ? 0.86 : 0.64)
       const titleHeight = (titleWidth * 400) / 1330
       const glyphTop = titleTop + titleHeight * GLYPH_TOP
+      const glyphBottom = titleTop + titleHeight * 0.99
 
-      const D1 = Math.max(glyphTop - TITLE_STOP_Y, 0) // phase 1: normal scroll distance
+      const D1 = Math.max(glyphBottom - TITLE_STOP_Y, 0) // normal scroll, jab tak PURPOSE ka bottom navbar tak na aaye
       const P = Math.max(vh * 1.1, 800) // phase 2: shrink distance
 
       // ---------- CLOUD-BLOB WIPE setup (box ke andar, final rect pe) ----------
