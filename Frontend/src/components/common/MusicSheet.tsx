@@ -10,7 +10,8 @@ type MusicSheetProps = {
 const OPEN = { duration: 1, ease: 'power4.out' } // neeche se upar aana
 const CLOSE = { duration: 0.8, ease: 'power3.inOut' } // wapas neeche jana
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(max-width: 700px)').matches
 
 export default function MusicSheet({ onClosed, children }: MusicSheetProps) {
   const sheet = useRef<HTMLDivElement>(null)

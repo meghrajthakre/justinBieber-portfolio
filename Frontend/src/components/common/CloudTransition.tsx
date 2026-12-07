@@ -158,7 +158,11 @@ export default function CloudTransition({ onCovered, onDone }: CloudTransitionPr
 
     async function start() {
       const page = document.querySelector('main')
-      if (!page || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (
+        !page ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        window.matchMedia('(max-width: 700px)').matches
+      ) {
         onCovered()
         onDone()
         return

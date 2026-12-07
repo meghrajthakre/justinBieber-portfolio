@@ -15,7 +15,7 @@ import portraitImage from '../../assets/images/artist/images (3).jfif'
 gsap.registerPlugin(ScrollTrigger)
 
 const TITLE = 'PURPOSE'
-const DATE = 'October 30th, 2026'
+const DATE = 'March 9, 2026'
 
 // ---------- scroll animation settings (yahan se tweak karo) ----------
 const SKY = 'var(--color-sky)'
@@ -109,6 +109,7 @@ export default function Preloader({ onEnter }: HeroProps) {
       const vw = window.innerWidth - getScrollbarWidth()
       const vh = hero.clientHeight
       const mobile = vw <= 700
+      if (mobile) return
       const navbar = hero.querySelector<HTMLElement>('[data-scroll-navbar] nav[aria-label="Main navigation"]')
       const creamBackground = getComputedStyle(hero).backgroundColor
 
@@ -334,12 +335,47 @@ export default function Preloader({ onEnter }: HeroProps) {
   return (
     <main
       ref={heroRef}
-      className="relative isolate h-[100svh] overflow-hidden"
+      id="home"
+      className="relative isolate h-[100svh] overflow-hidden max-[700px]:h-auto max-[700px]:min-h-[100svh] max-[700px]:overflow-visible"
       style={{ backgroundColor: CREAM }}
       aria-label={TITLE}
     >
       <SketchHoverDefs />
       <Navbar />
+
+      <section className="relative hidden min-h-[calc(100svh-56px)] flex-col items-center overflow-hidden bg-[var(--color-sky)] px-5 pb-10 pt-8 text-center text-[var(--color-cream)] max-[700px]:flex">
+        <p className="relative z-[3] m-0 font-serif text-sm font-bold italic text-[var(--color-yellow-alt)]">{DATE}</p>
+        <h1 className="relative z-[3] m-0 mt-3 w-full">
+          <svg className="block h-auto w-full" viewBox="0 0 1330 400" aria-label={TITLE} role="img">
+            <text x="0" y="396" textLength="1330" lengthAdjust="spacingAndGlyphs" className="fill-[var(--color-yellow-alt)] font-['ABC_Diatype_Compressed',Impact,sans-serif]" fontSize="450">{TITLE}</text>
+          </svg>
+        </h1>
+        <img src={artistImage} alt="Justin Bieber" className="pointer-events-none absolute bottom-0 left-1/2 z-[2] max-h-[58svh] w-[94vw] max-w-[520px] -translate-x-1/2 object-contain object-bottom" />
+        <img src={cloud} alt="" aria-hidden="true" className="pointer-events-none absolute bottom-[-4%] left-1/2 z-[1] h-[48%] w-[145vw] max-w-none -translate-x-1/2 object-contain object-bottom opacity-90" />
+        <button type="button" onClick={onEnter} disabled={!isReady} className="sketch-hover absolute bottom-[9%] left-1/2 z-[4] flex -translate-x-1/2 items-center gap-2 border-0 bg-transparent px-3 py-2 font-['ABC_Diatype_Compressed',Impact,sans-serif] text-2xl font-[900] text-[var(--color-red-alt)] disabled:opacity-60">
+          <span className="h-[3px] w-8 bg-current" aria-hidden="true" />
+          {isReady ? 'LISTEN' : `${progress}%`}
+          <span className="h-[3px] w-8 bg-current" aria-hidden="true" />
+        </button>
+      </section>
+
+      <section className="relative hidden flex-col items-center bg-[var(--color-cream-alt)] px-5 pb-12 pt-10 text-[var(--color-ink)] max-[700px]:flex">
+        <h2 className="m-0 text-center font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(3.8rem,15vw,6rem)] font-[900] leading-[0.82] tracking-[-0.05em] text-[var(--color-red-alt)]">JUSTIN<br />BIEBER</h2>
+        <div className="mt-5 w-[min(72vw,340px)] border-2 border-[var(--color-red-alt)] p-1.5">
+          <img src={portraitImage} alt="Justin Bieber portrait" className="block aspect-[3/4] w-full bg-black object-cover object-top" />
+        </div>
+        <ul className="mt-7 flex w-full max-w-[420px] list-none flex-col gap-3 p-0 font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.45rem,6vw,2.2rem)] font-[900] leading-none">
+          {ITEMS.map((item) => (
+            <li key={item.href}>
+              <a href={item.href} className="inline-flex items-baseline gap-2 text-inherit no-underline hover:text-[var(--color-red)]">
+                <span className="text-[0.48em]">{item.number}</span>{item.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="max-[700px]:hidden">
 
       {/* ---------- LAYER B (neeche, beige page): JUSTIN BIEBER + list ---------- */}
       {/* bahar wala span position deta hai, andar wala span GSAP se slide hota hai */}
@@ -462,6 +498,7 @@ export default function Preloader({ onEnter }: HeroProps) {
         className="pointer-events-none absolute z-[6] box-border opacity-0"
         style={{ border: `${FRAME_BORDER}px dotted ${RED}` }}
       />
+      </div>
     </main>
   )
 }

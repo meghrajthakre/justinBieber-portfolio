@@ -6,6 +6,7 @@ import 'lenis/dist/lenis.css'
 
 export function useLenis() {
   useEffect(() => {
+    if (window.matchMedia('(max-width: 700px)').matches) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     gsap.registerPlugin(ScrollTrigger)

@@ -13,6 +13,7 @@ export function useHeroReveal(scope: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const root = scope.current
     if (!root) return
+    if (window.matchMedia('(max-width: 700px)').matches) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const ctx = gsap.context(() => {

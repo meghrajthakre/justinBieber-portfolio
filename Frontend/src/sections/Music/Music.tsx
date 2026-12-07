@@ -44,14 +44,14 @@ export default function Music() {
   }, [onClose])
 
   return (
-    <div className="relative flex h-[100svh] w-full items-center justify-center overflow-hidden bg-transparent p-3 sm:p-4">
+    <div className="relative flex h-[100svh] w-full items-center justify-center overflow-hidden bg-transparent p-3 sm:p-4 max-[700px]:p-0">
       <section
         aria-label="Listen to Justin Bieber"
         aria-modal="true"
         role="dialog"
         data-lenis-prevent
         tabIndex={0}
-        className="relative h-[min(94svh,760px)] w-[min(50vw,600px)] max-w-none overflow-y-auto overscroll-contain bg-[var(--color-cream-alt)] text-[var(--color-blue-dark)] shadow-2xl"
+        className="relative h-[min(94svh,760px)] w-[min(50vw,600px)] max-w-none overflow-y-auto overscroll-contain bg-[var(--color-cream-alt)] text-[var(--color-blue-dark)] shadow-2xl max-[700px]:h-[100svh] max-[700px]:w-full max-[700px]:shadow-none"
       >
         <CloseButton onClick={onClose} />
 

@@ -75,7 +75,7 @@ export default function MenuOverlay({ onClose }: MenuOverlayProps) {
   // 3) peeche ka page halka dim hota hai (depth)
   // 4) items ek ke baad ek neeche se aate hain
   useLayoutEffect(() => {
-    if (prefersReducedMotion()) return
+    if (prefersReducedMotion() || window.matchMedia('(max-width: 700px)').matches) return
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline()
@@ -114,7 +114,7 @@ export default function MenuOverlay({ onClose }: MenuOverlayProps) {
     if (isClosing.current) return
     isClosing.current = true
 
-    if (prefersReducedMotion() || !sectionRef.current) {
+    if (prefersReducedMotion() || window.matchMedia('(max-width: 700px)').matches || !sectionRef.current) {
       onClose()
       return
     }
@@ -142,7 +142,7 @@ export default function MenuOverlay({ onClose }: MenuOverlayProps) {
   return (
     <>
       {/* panel ke peeche halka dim, sirf slide ke waqt dikhta hai */}
-      <div ref={backdropRef} className="pointer-events-none fixed inset-0 z-[99] bg-black/40" aria-hidden="true" />
+      <div ref={backdropRef} className="pointer-events-none fixed inset-0 z-[99] bg-black/40 max-[700px]:hidden" aria-hidden="true" />
 
       <section ref={sectionRef} id="site-menu" className="fixed inset-0 z-[100] min-h-[100svh] overflow-y-auto bg-[var(--color-red)] text-[var(--color-cream)] will-change-transform" aria-label="Main menu">
         <div ref={contentRef}>
