@@ -338,7 +338,7 @@ export default function Preloader({ onEnter }: HeroProps) {
       >
         <span
           data-word-left
-          className="block select-none whitespace-nowrap font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(3.5rem,13vw,16rem)] font-[900] leading-[0.8]"
+          className="block select-none whitespace-nowrap font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(5rem,22vw,27rem)] font-[900] leading-[0.8] tracking-[-0.055em]"
           style={{ color: RED }}
         >
           {LEFT_WORD}
@@ -350,7 +350,7 @@ export default function Preloader({ onEnter }: HeroProps) {
       >
         <span
           data-word-right
-          className="block select-none whitespace-nowrap font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(3.5rem,13vw,16rem)] font-[900] leading-[0.8]"
+          className="block select-none whitespace-nowrap font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(5rem,22vw,27rem)] font-[900] leading-[0.8] tracking-[-0.055em]"
           style={{ color: RED }}
         >
           {RIGHT_WORD}
@@ -363,7 +363,7 @@ export default function Preloader({ onEnter }: HeroProps) {
       >
         {ITEMS.map((item) => (
           <li key={item.href} className="text-[clamp(1.2rem,2.6vw,2.8rem)] font-[900]">
-            <a href={item.href} className="inline-flex items-baseline gap-[0.2em] text-inherit no-underline transition-colors hover:text-[var(--color-red)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-red)]">
+            <a href={item.href} className="sketch-hover inline-flex items-baseline gap-[0.2em] text-inherit no-underline transition-colors hover:text-[var(--color-red)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-red)]">
               <span className="text-[0.48em] text-[var(--color-red)]">{item.number}</span>
               <span>{item.title}</span>
             </a>
