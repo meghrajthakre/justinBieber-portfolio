@@ -21,7 +21,6 @@ const DATE = 'October 30th, 2026'
 const SKY = 'var(--color-sky)'
 const CREAM = 'var(--color-cream-alt)'
 const RED = 'var(--color-red-alt)'
-const DARK = 'var(--color-blue-dark)'
 const TITLE_STOP_Y = 35 // PURPOSE ke letters ka top itne px (navbar ke andar) pe pahunche to shrink shuru
 const GLYPH_TOP = 0.2 // SVG box ke andar letters ka top kitna neeche hai (0.2 = 20%)
 const FRAME_PAD = 10 // cream gap between red border and portrait
@@ -110,6 +109,7 @@ export default function Preloader({ onEnter }: HeroProps) {
       const vw = window.innerWidth - getScrollbarWidth()
       const vh = hero.clientHeight
       const mobile = vw <= 700
+      const navbar = hero.querySelector<HTMLElement>('[data-scroll-navbar] nav[aria-label="Main navigation"]')
 
       // final box ka size
       const W = mobile ? vw * 0.62 : Math.min(vw * 0.3, 440)
@@ -259,8 +259,6 @@ export default function Preloader({ onEnter }: HeroProps) {
         D1,
       )
       tl.fromTo('[data-scroll-frame]', { opacity: 0 }, { opacity: 1, duration: P * 0.04 }, D1)
-      // d) beige navbar tak pahunchte hi navbar text white -> dark
-      tl.to(document.documentElement, { '--color-cloud': DARK, duration: P * 0.15 }, D1 + P * 0.4)
       // e) JUSTIN left se, BIEBER right se, shrink ke dauran aate hain
       tl.fromTo('[data-word-left]', { xPercent: -160 }, { xPercent: 0, duration: P * 0.7 }, D1 + P * 0.3)
       tl.fromTo('[data-word-right]', { xPercent: 160 }, { xPercent: 0, duration: P * 0.7 }, D1 + P * 0.3)
@@ -289,6 +287,10 @@ export default function Preloader({ onEnter }: HeroProps) {
         scrub: SCRUB,
         pin: true,
         anticipatePin: 1,
+        onUpdate: (trigger) => {
+          if (!navbar) return
+          navbar.dataset.scrollInk = trigger.progress >= D1 / Math.max(tl.duration(), 1) ? 'dark' : 'light'
+        },
       })
     }
 
@@ -303,6 +305,7 @@ export default function Preloader({ onEnter }: HeroProps) {
         if (window.innerWidth === lastWidth) return
         lastWidth = window.innerWidth
         ctx.revert()
+        hero.querySelector('[data-scroll-navbar] nav')?.removeAttribute('data-scroll-ink')
         ctx = gsap.context(build, hero)
         ScrollTrigger.refresh()
       }, 200)
@@ -313,7 +316,7 @@ export default function Preloader({ onEnter }: HeroProps) {
       window.clearTimeout(timer)
       window.removeEventListener('resize', onResize)
       ctx.revert()
-      document.documentElement.style.removeProperty('--color-cloud')
+      hero.querySelector('[data-scroll-navbar] nav')?.removeAttribute('data-scroll-ink')
     }
   }, [isReady])
 
@@ -356,7 +359,7 @@ export default function Preloader({ onEnter }: HeroProps) {
 
       <ul
         data-scroll-list
-        className="absolute bottom-[3svh] left-1/2 z-[3] m-0 -translate-x-1/2 list-none p-0 text-center font-['ABC_Diatype_Compressed',Impact,sans-serif] leading-[0.9] text-[var(--color-blue-dark)] opacity-0 max-[700px]:bottom-[1.5svh]"
+        className="absolute bottom-[3svh] left-1/2 z-[3] m-0 -translate-x-1/2 list-none p-0 text-center font-['ABC_Diatype_Compressed',Impact,sans-serif] leading-[0.9] text-[var(--color-ink)] opacity-0 max-[700px]:bottom-[1.5svh]"
       >
         {ITEMS.map((item) => (
           <li key={item.href} className="text-[clamp(1.2rem,2.6vw,2.8rem)] font-[900]">

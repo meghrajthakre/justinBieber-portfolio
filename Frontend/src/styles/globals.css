@@ -45,3 +45,11 @@ body,
 body {
   min-height: 100svh;
 }
+
+[data-scroll-navbar] nav[data-scroll-ink='dark'] {
+  color: var(--color-ink) !important;
+}
+
+[data-scroll-navbar] nav[data-scroll-ink='dark'] > * {
+  color: inherit !important;
+}
