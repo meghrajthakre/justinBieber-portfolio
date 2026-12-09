@@ -323,7 +323,7 @@ export default function Journey() {
                 <span className="font-[400] leading-none text-[var(--color-ink)]/40">/ {CHAPTERS.length}</span>
               </span>
 
-              <span className="flex items-center justify-end leading-none">
+              <span className="flex w-[8em] flex-none items-center justify-start overflow-hidden leading-none">
                 <RollingText
                   value={activeChapter.title}
                   mode="word"
