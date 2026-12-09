@@ -85,7 +85,7 @@ export default function Journey() {
   const sectionRef = useRef<HTMLElement>(null)
   const historyTextRef = useRef<HTMLSpanElement>(null)
   const chapterRefs = useRef<HTMLElement[]>([])
-  const progressRef = useRef<HTMLSpanElement>(null)
+  const segmentRefs = useRef<HTMLSpanElement[]>([])
   const turbulenceRef = useRef<SVGFETurbulenceElement>(null)
   const activeIndexRef = useRef(0)
   const [active, setActive] = useState<Active>({ index: 0, dir: 1 })
@@ -151,12 +151,6 @@ export default function Journey() {
 
         tl.fromTo(q('[data-reveal-text]'), { yPercent: 105 }, { yPercent: 0, duration: 1.2 }, 0)
           .fromTo(
-            q('[data-reveal-line]'),
-            { scaleY: 0 },
-            { scaleY: 1, duration: 0.9, ease: 'power3.inOut' },
-            0.3,
-          )
-          .fromTo(
             q('[data-reveal-image]'),
             { clipPath: 'inset(0% 0% 100% 0%)' },
             { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1 },
@@ -195,7 +189,7 @@ export default function Journey() {
     }
   }, [])
 
-  // ---------- active chapter badalne par: baaki chapters dim + progress line fill ----------
+  // ---------- active chapter badalne par: baaki chapters dim ----------
   useEffect(() => {
     const canAnimate =
       window.matchMedia('(min-width: 701px)').matches &&
@@ -206,16 +200,49 @@ export default function Journey() {
       if (!el) return
       gsap.to(el, { opacity: i === active.index ? 1 : 0.18, duration: 0.7, ease: 'power2.out', overwrite: 'auto' })
     })
+  }, [active.index])
 
-    if (progressRef.current) {
-      gsap.to(progressRef.current, {
-        scaleX: (active.index + 1) / CHAPTERS.length,
-        duration: 0.9,
-        ease: 'power3.inOut',
-        overwrite: 'auto',
+  // ---------- segmented progress: har chapter ka apna segment, scroll ke saath fill ----------
+  // Har scroll frame pe chapter ki asli position padhta hai (58% wali wahi line jo active chapter ke liye hai),
+  // aur quickTo se smooth karta hai, isliye fast scroll mein bhi bar peeche nahi rehta.
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const setters = CHAPTERS.map((_, i) => {
+      const segment = segmentRefs.current[i]
+      if (!segment) return null
+      return reduce
+        ? (value: number) => gsap.set(segment, { scaleX: value })
+        : gsap.quickTo(segment, 'scaleX', { duration: 0.6, ease: 'power3.out' })
+    })
+
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const line = window.innerHeight * 0.58
+      chapterRefs.current.forEach((article, i) => {
+        const setProgress = setters[i]
+        if (!article || !setProgress) return
+        const rect = article.getBoundingClientRect()
+        setProgress(Math.min(1, Math.max(0, (line - rect.top) / rect.height)))
       })
     }
-  }, [active.index])
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (raf) window.cancelAnimationFrame(raf)
+      segmentRefs.current.forEach((segment) => segment && gsap.killTweensOf(segment))
+    }
+  }, [])
 
   // ---------- red frame hamesha hilta rahe (hand-drawn "boil" + halka sway) ----------
   useEffect(() => {
@@ -280,38 +307,62 @@ export default function Journey() {
       <div className="mx-auto mt-[13svh] grid max-w-[1680px] grid-cols-[1fr_0.95fr] items-start gap-[5vw] max-[700px]:mt-12 max-[700px]:grid-cols-1 max-[700px]:gap-8">
         {/* ---------- left (sticky): chapter header + bada year (desktop) ---------- */}
         <aside className="sticky top-[15vh] flex h-[70svh] flex-col justify-between max-[700px]:hidden">
-          {/* chapter header: 01 / 03 —— progress line —— THE BEGINNING */}
-          <div className="flex items-center gap-5 font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.1rem,1.7vw,1.9rem)] uppercase tracking-[-0.01em]">
-            <span className="flex items-baseline gap-2 whitespace-nowrap">
-              <span className="font-[400] text-[var(--color-ink)]/60">CHAPTER</span>
-              <RollingText
-                value={String(active.index + 1)}
-                direction={active.dir}
-                lineHeight={1}
-                stagger={0.06}
-                duration={0.8}
-                className="font-[900] text-[var(--color-red-alt)]"
-              />
-              <span className="font-[400] text-[var(--color-ink)]/40">/ {CHAPTERS.length}</span>
-            </span>
+          {/* chapter header: upar CHAPTER 1 / 3 (left) aur title (right), neeche segmented progress + saal */}
+          <div className="flex flex-col gap-4 font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.1rem,1.7vw,1.9rem)] uppercase leading-none tracking-[-0.01em]">
+            <div className="flex items-center justify-between gap-6">
+              <span className="flex items-center gap-2 whitespace-nowrap leading-none">
+                <span className="font-[400] leading-none text-[var(--color-ink)]/60">CHAPTER</span>
+                <RollingText
+                  value={String(active.index + 1)}
+                  direction={active.dir}
+                  lineHeight={1}
+                  stagger={0.06}
+                  duration={0.8}
+                  className="font-[900] text-[var(--color-red-alt)]"
+                />
+                <span className="font-[400] leading-none text-[var(--color-ink)]/40">/ {CHAPTERS.length}</span>
+              </span>
 
-            <span className="relative h-[2px] min-w-[4vw] flex-1 bg-[var(--color-ink)]/15" aria-hidden="true">
-              <span
-                ref={progressRef}
-                className="absolute inset-0 origin-left bg-[var(--color-red-alt)]"
-                style={{ transform: `scaleX(${1 / CHAPTERS.length})` }}
-              />
-            </span>
+              <span className="flex items-center justify-end leading-none">
+                <RollingText
+                  value={activeChapter.title}
+                  mode="word"
+                  direction={active.dir}
+                  lineHeight={1}
+                  stagger={0.1}
+                  duration={0.9}
+                  className="whitespace-nowrap font-[900] text-[var(--color-blue-dark)]"
+                />
+              </span>
+            </div>
 
-            <RollingText
-              value={activeChapter.title}
-              mode="word"
-              direction={active.dir}
-              lineHeight={1}
-              stagger={0.1}
-              duration={0.9}
-              className="whitespace-nowrap font-[900] text-[var(--color-blue-dark)]"
-            />
+            {/* segmented progress: har chapter ka ek segment (scroll se fill) + neeche uska saal */}
+            <div
+              className="grid gap-3"
+              style={{ gridTemplateColumns: `repeat(${CHAPTERS.length}, minmax(0, 1fr))` }}
+              aria-hidden="true"
+            >
+              {CHAPTERS.map((chapter, i) => (
+                <div key={chapter.id}>
+                  <span className="relative block h-[3px] w-full overflow-hidden bg-[var(--color-ink)]/15">
+                    <span
+                      ref={(node) => {
+                        if (node) segmentRefs.current[i] = node
+                      }}
+                      className="absolute inset-0 origin-left bg-[var(--color-red-alt)]"
+                      style={{ transform: 'scaleX(0)' }}
+                    />
+                  </span>
+                  <span
+                    className={`mt-2 block text-[0.7em] leading-none tracking-[0.04em] transition-colors duration-500 ${
+                      i === active.index ? 'text-[var(--color-blue-dark)]' : 'text-[var(--color-ink)]/35'
+                    }`}
+                  >
+                    {chapter.year}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* year: center me, digit-by-digit smooth roll */}
