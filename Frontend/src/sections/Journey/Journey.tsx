@@ -1,7 +1,9 @@
 ﻿import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import RollingText from '../../components/animations/RollingText'
-import earlyPortrait from '../../assets/images/artist/images (3).jfif'
+import earlyPortrait from '../../assets/images/artist/jb1old.jpg'
+import evolutionPortrait from '../../assets/images/artist/babyjb.jpg'
+import reinventionPortrait from '../../assets/images/artist/jb2015.jpg'
 
 type Chapter = {
   id: string
@@ -17,8 +19,8 @@ const CHAPTERS: Chapter[] = [
   {
     id: 'chapter-1',
     year: '1994',
-    title: 'The Beginning',
-    label: '01. The Beginning',
+    title: 'Early Life',
+    label: 'CHAPTER 1',
     text: 'Born on March 1, 1994 in London, Ontario, and raised in Stratford, Justin Bieber grew up far from the spotlight. After placing second in a local singing competition at age twelve, his mother began posting his covers on YouTube, and an audience around the world started to listen.',
     image: earlyPortrait,
     alt: 'Young Justin Bieber',
@@ -26,29 +28,62 @@ const CHAPTERS: Chapter[] = [
   {
     id: 'chapter-2',
     year: '2009',
-    title: 'The Evolution',
-    label: '02. The Evolution',
+    title: 'Rise to Fame',
+    label: 'CHAPTER 2',
     text: 'Scooter Braun stumbled onto one of his videos in 2008 and brought him to Atlanta, where Usher helped sign him to Island Def Jam. “One Time” arrived in 2009, and My World 2.0 followed in 2010, with the hit “Baby” turning Bieber into a global pop phenomenon at just sixteen.',
-    image: earlyPortrait,
-    alt: 'Justin Bieber during the My World era',
+    image: evolutionPortrait,
+    alt: 'Justin Bieber performing during the My World era',
   },
   {
     id: 'chapter-3',
     year: '2015',
-    title: 'The Reinvention',
-    label: '03. The Reinvention',
-    text: 'With Purpose in 2015, Bieber reinvented his sound through “What Do You Mean?”, “Sorry” and “Love Yourself”. He kept evolving with Changes and Justice, and songs like “Peaches” and “Stay” proved he could still top the charts years into his career.',
-    image: earlyPortrait,
-    alt: 'Justin Bieber in the Purpose era',
+    title: 'Later Career',
+    label: 'CHAPTER 3',
+    text: 'Purpose arrived in 2015 with “What Do You Mean?”, “Sorry” and “Love Yourself”, followed by Changes in 2020 and Justice in 2021, which included “Peaches” and “Stay”. He married Hailey Baldwin in 2018, paused his Justice World Tour in 2022 after a Ramsay Hunt syndrome diagnosis, and welcomed his first child in 2024.',
+    image: reinventionPortrait,
+    alt: 'Justin Bieber performing in a later era',
   },
 ]
 
-const pad2 = (n: number) => String(n).padStart(2, '0')
-
 type Active = { index: number; dir: 1 | -1 }
+
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+// year ke liye alag roller: CSS transition beech mein hi naye number ki taraf mud jata hai,
+// isliye fast scroll par animation peeche nahi rehta
+function YearRoller({ value }: { value: string }) {
+  return (
+    <>
+      <span className="sr-only">{value}</span>
+      <span className="flex" aria-hidden="true">
+        {value.split('').map((char, i) => (
+          <span
+            key={i}
+            className="mr-[-0.065em] block h-[0.85em] overflow-hidden tracking-normal"
+          >
+            <span
+              className="block will-change-transform motion-reduce:!transition-none"
+              style={{
+                transform: `translate3d(0, ${-Number(char) * 0.85}em, 0)`,
+                transition: `transform 1000ms cubic-bezier(0.65, 0, 0.35, 1) ${i * 70}ms`,
+              }}
+            >
+              {DIGITS.map((digit) => (
+                <span key={digit} className="block h-[0.85em] text-center leading-[0.85]">
+                  {digit}
+                </span>
+              ))}
+            </span>
+          </span>
+        ))}
+      </span>
+    </>
+  )
+}
 
 export default function Journey() {
   const sectionRef = useRef<HTMLElement>(null)
+  const historyTextRef = useRef<HTMLSpanElement>(null)
   const chapterRefs = useRef<HTMLElement[]>([])
   const progressRef = useRef<HTMLSpanElement>(null)
   const turbulenceRef = useRef<SVGFETurbulenceElement>(null)
@@ -90,10 +125,26 @@ export default function Journey() {
     // 2) REVEAL: text (mask se upar) -> line draw -> pic clip-reveal + zoom-settle -> frame
     const timelines = new Map<Element, gsap.core.Timeline>()
     let revealObserver: IntersectionObserver | undefined
+    let historyObserver: IntersectionObserver | undefined
 
     const ctx = gsap.context(() => {
       if (!canAnimate) return
 
+      const historyText = historyTextRef.current
+      if (historyText) {
+        const historyReveal = gsap.fromTo(
+          historyText,
+          { yPercent: 110 },
+          { yPercent: 0, duration: 1.1, ease: 'power4.out', paused: true, clearProps: 'transform' },
+        )
+        historyObserver = new IntersectionObserver(
+          ([entry]) => {
+            if (entry?.isIntersecting) historyReveal.play()
+          },
+          { threshold: 0.2 },
+        )
+        historyObserver.observe(historyText)
+      }
       articles.forEach((chapter) => {
         const q = (selector: string) => chapter.querySelector(selector)
         const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
@@ -139,6 +190,7 @@ export default function Journey() {
     return () => {
       activeObserver.disconnect()
       revealObserver?.disconnect()
+      historyObserver?.disconnect()
       ctx.revert()
     }
   }, [])
@@ -219,8 +271,10 @@ export default function Journey() {
         </defs>
       </svg>
 
-      <h2 className="m-0 text-center font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(2.5rem,4.5vw,5.5rem)] font-[900] uppercase leading-none text-[var(--color-ink)] max-[700px]:text-[clamp(2.5rem,12vw,4rem)]">
-        The History
+      <h2 className="m-0 overflow-hidden pb-[0.12em] text-center font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(2.5rem,4.5vw,5.5rem)] font-[900] uppercase leading-none text-[var(--color-ink)] max-[700px]:text-[clamp(2.5rem,12vw,4rem)]">
+        <span className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-top">
+          <span ref={historyTextRef} className="inline-block">The History</span>
+        </span>
       </h2>
 
       <div className="mx-auto mt-[13svh] grid max-w-[1680px] grid-cols-[1fr_0.95fr] items-start gap-[5vw] max-[700px]:mt-12 max-[700px]:grid-cols-1 max-[700px]:gap-8">
@@ -229,15 +283,16 @@ export default function Journey() {
           {/* chapter header: 01 / 03 —— progress line —— THE BEGINNING */}
           <div className="flex items-center gap-5 font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(1.1rem,1.7vw,1.9rem)] uppercase tracking-[-0.01em]">
             <span className="flex items-baseline gap-2 whitespace-nowrap">
+              <span className="font-[400] text-[var(--color-ink)]/60">CHAPTER</span>
               <RollingText
-                value={pad2(active.index + 1)}
+                value={String(active.index + 1)}
                 direction={active.dir}
                 lineHeight={1}
                 stagger={0.06}
                 duration={0.8}
                 className="font-[900] text-[var(--color-red-alt)]"
               />
-              <span className="font-[400] text-[var(--color-ink)]/40">/ {pad2(CHAPTERS.length)}</span>
+              <span className="font-[400] text-[var(--color-ink)]/40">/ {CHAPTERS.length}</span>
             </span>
 
             <span className="relative h-[2px] min-w-[4vw] flex-1 bg-[var(--color-ink)]/15" aria-hidden="true">
@@ -259,16 +314,13 @@ export default function Journey() {
             />
           </div>
 
-          {/* bada year: sirf badle hue digits ek-ek karke roll hote hain */}
-          <div className="w-full pb-2">
-            <RollingText
-              value={activeChapter.year}
-              direction={active.dir}
-              lineHeight={0.72}
-              stagger={0.08}
-              duration={1}
-              className="block select-none font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(12rem,23vw,34rem)] font-[900] tracking-[-0.065em] text-[var(--color-blue-dark)]"
-            />
+          {/* year: center me, digit-by-digit smooth roll */}
+          <div
+            aria-live="polite"
+            className="flex w-full select-none items-center justify-center pb-2 font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(12rem,23vw,34rem)] font-[900] tracking-[-0.065em] text-[var(--color-blue-dark)]"
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+          >
+            <YearRoller value={activeChapter.year} />
           </div>
         </aside>
 
@@ -279,7 +331,7 @@ export default function Journey() {
               key={chapter.id}
               id={chapter.id}
               data-chapter-index={index}
-              aria-label={chapter.label}
+              aria-label={`${chapter.label}: ${chapter.title}`}
               ref={(node) => {
                 if (node) chapterRefs.current[index] = node
               }}
@@ -290,6 +342,9 @@ export default function Journey() {
                 <p className="m-0 font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[1.25rem] uppercase tracking-[-0.025em] text-[var(--color-red-alt)]">
                   {chapter.label}
                 </p>
+                <h3 className="mb-3 mt-1 font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(2rem,9vw,3.5rem)] uppercase leading-[0.9] text-[var(--color-ink)]">
+                  {chapter.title}
+                </h3>
                 <span className="block select-none font-['ABC_Diatype_Compressed',Impact,sans-serif] text-[clamp(8rem,40vw,14rem)] font-[900] leading-[0.8] tracking-[-0.065em] text-[var(--color-blue-dark)]">
                   {chapter.year}
                 </span>
@@ -326,7 +381,7 @@ export default function Journey() {
                   data-reveal-frame
                   aria-hidden="true"
                   className="pointer-events-none absolute -inset-2 border-[4px] border-[var(--color-red-alt)]"
-                  style={{ filter: 'url(#journey-rough-frame)' }}
+                  style={{ filter: index === active.index ? 'url(#journey-rough-frame)' : undefined }}
                 />
               </div>
             </article>
