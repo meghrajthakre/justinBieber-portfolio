@@ -36,7 +36,7 @@
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-blue-dark) var(--scrollbar-track-color);
+  scrollbar-color: var(--scrollbar-thumb-color) var(--scrollbar-track-color);
 }
 
 html,
@@ -56,12 +56,12 @@ body {
 *::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background: var(--color-blue-dark);
+  background: var(--scrollbar-thumb-color);
   background-clip: padding-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--color-red-alt);
+  background: var(--scrollbar-thumb-hover-color);
 }
 
 *::-webkit-scrollbar:horizontal {
@@ -95,6 +95,14 @@ body {
   color: var(--color-ink) !important;
 }
 
+[data-scroll-navbar] nav[data-scroll-ink='light'] {
+  color: var(--color-cream) !important;
+}
+
 [data-scroll-navbar] nav[data-scroll-ink='dark'] > * {
+  color: inherit !important;
+}
+
+[data-scroll-navbar] nav[data-scroll-ink='light'] > * {
   color: inherit !important;
 }

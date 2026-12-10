@@ -19,5 +19,7 @@
   --color-cloud: var(--color-cream);
   --color-accent: var(--color-red);
   --scrollbar-track-color: var(--color-sky);
+  --scrollbar-thumb-color: var(--color-blue-dark);
+  --scrollbar-thumb-hover-color: var(--color-red-alt);
   --navbar-surface: var(--color-sky);
 }
